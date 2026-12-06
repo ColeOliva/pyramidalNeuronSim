@@ -2,25 +2,60 @@
 
 This project tests candidate psychedelic-like and anesthetic-like perturbations in the Hay et al. (2011) L5b pyramidal-cell model.
 It asks whether these perturbations change dendrite–soma coupling, and whether the direction is robust to uncertain drug-to-model mappings.
-Perturbations are hypotheses, not pharmacological predictions; no simulation results are available yet.
+The Figure 4A BAC protocol reproduces three somatic spikes with a distal apical response; drug-like perturbations have not been simulated.
 
 ## Status
 
-**Scaffold; baseline not yet reproduced.** The Hay model has not been vendored,
-the environment is not pinned, and the source modules/configurations are not
-yet runnable. No effect sizes or simulation findings are claimed.
+**Baseline reproduced; perturbation study not started.** ModelDB 139653 is
+pinned to a revision with checksums. The BAC environment is dependency-pinned
+and tested on Ubuntu 26.04 WSL2 with Python 3.14.4; the coupling, effector, and
+sweep modules/configurations remain scaffolds.
 
 ## Quickstart
 
-There is no run command yet. The next milestone is to select and checksum a
-specific ModelDB variant, then reproduce its unmodified protocols. See
+In Ubuntu/WSL, install the compiler and venv support once:
+
+```bash
+sudo apt update
+sudo apt install -y g++ make python3-venv
+```
+
+From the repository root in WSL, reproduce the baseline figure:
+
+```bash
+bash scripts/run_bac.sh
+```
+
+The script creates a pinned Python environment if needed, compiles mechanisms
+in a temporary copy, and writes the figure, traces, and run manifest to
+`results/bac_baseline/`. The upstream ModelDB snapshot stays unchanged. See
 [`models/hay2011/README.md`](models/hay2011/README.md) and
 [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 
 ## Results so far
 
-These are literature observations that motivate the question, **not results
-from this model**:
+### Baseline simulation
+
+The ModelDB Figure 4A BAC protocol ran with NEURON 9.0.2 and the
+`L5PCbiophys3` model:
+
+- Three somatic threshold crossings were recorded at 297.94, 307.65, and
+  325.69 ms.
+- Distal apical voltage at 620 μm peaked at +6.42 mV during 300–350 ms.
+- The voltage traces qualitatively match the upstream ModelDB Figure 4A demo
+  image. This is a baseline reproduction, not evidence about drug-like
+  perturbations.
+- The run requested `tstop=600 ms`; NEURON reported `h.t=602.43 ms`, while the
+  adaptive recording vectors ended at 593.42 ms. The plotted window ends at
+  500 ms, but endpoint behavior needs investigation before relying on late-run
+  measurements.
+
+The figure, raw traces, and run manifest are generated locally in the
+Git-ignored `results/bac_baseline/` directory. They are not committed.
+
+### Literature context
+
+These observations motivate the question, **not results from the Hay model**:
 
 | Evidence | What the source reports | Relevance and limit |
 |---|---|---|
@@ -43,8 +78,10 @@ the mapping from drug class to model parameters?
 
 - [`src/`](src/): protocol, metric, effector, and sweep module scaffolds.
 - [`configs/`](configs/): evidence-linked, not-yet-runnable hypotheses.
-- [`models/hay2011/`](models/hay2011/): provenance instructions; upstream model
-  files are not vendored yet.
+- [`models/hay2011/`](models/hay2011/): pinned ModelDB snapshot and checksums.
+- [`src/reproduce_bac.py`](src/reproduce_bac.py): headless baseline runner.
+- [`scripts/run_bac.sh`](scripts/run_bac.sh): WSL setup and run command.
+- [`requirements-bac.txt`](requirements-bac.txt): pinned baseline environment.
 - [`notebooks/`](notebooks/): validation and analysis guidance.
 - [`results/`](results/): output manifest guidance; generated outputs are
   excluded from Git.

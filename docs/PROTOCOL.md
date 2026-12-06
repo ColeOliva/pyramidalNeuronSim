@@ -48,12 +48,18 @@ hypotheses.
 
 ## Research sequence
 
-1. **Establish provenance.** Select the specific Hay model set. Record the
-   upstream URL, immutable revision, retrieval date, license, and file
-   checksums. Preserve upstream files unmodified.
-2. **Reproduce the baseline.** Run the original somatic step, distal dendritic
-   input/calcium-spike, and BAC protocols. Compare traces and measurable
-   outcomes with the paper before introducing perturbations.
+1. **Establish provenance.** Completed for the baseline: ModelDB 139653,
+   revision `50a4aab3ce5c295ad16a134c5d9261b7cc3fbe58`, and the `L5PCbiophys3`
+   model set are recorded in [`../models/hay2011/README.md`](../models/hay2011/README.md).
+   A SHA-256 manifest covers the 54 upstream files; the archive has no explicit
+   license file, so no license is inferred.
+2. **Reproduce the baseline.** The Figure 4A BAC protocol has been run with
+   NEURON 9.0.2. The runner compiles mechanisms and executes a temporary copy
+   of the upstream HOC script, replacing GUI setup with `stdrun.hoc` and
+   removing only GUI objects/plot calls. It preserves the model, stimuli,
+   solver, and recording declarations. The resulting figure qualitatively
+   matches the original ModelDB demo. Somatic step and distal-input-only
+   protocols remain to be reproduced.
 3. **Freeze the outcome definition.** Specify stimulation locations, timing,
    intensities, recording site, response window, spike detection, calcium
    measure, and coupling calculation before examining perturbation results.
@@ -78,19 +84,22 @@ hypotheses.
 
 ```text
 models/hay2011/       Upstream model snapshot; preserve files byte-for-byte
-src/                  Protocol, metric, effector, and sweep modules
+src/                  BAC runner plus protocol, metric, effector, and sweep modules
 configs/              Explicit, evidence-linked perturbation hypotheses
 notebooks/            Validation and analysis notebooks
 results/              Generated outputs and provenance metadata
 tests/                Regression and edge-case tests
+scripts/              Baseline run command
+requirements-bac.txt   Pinned baseline Python dependencies
 references.bib        Bibliographic records for cited research
 docs/PROTOCOL.md      Research sequence and reproducibility protocol
 ```
 
-The source modules and configs are scaffolds, not a runnable simulation yet.
-The YAML files are marked `ready: false` and leave quantitative bounds unset
-until the selected model variant and evidence review justify them. Do not
-interpret normalized scenario dose as a physical drug concentration.
+The BAC reproduction runner is executable. The coupling, effector, and sweep
+modules and the drug-like configurations remain scaffolds. The YAML files are
+marked `ready: false` and leave quantitative bounds unset until evidence
+justifies them. Do not interpret normalized scenario dose as a physical drug
+concentration.
 
 ## Reproducibility and data handling
 
@@ -108,6 +117,10 @@ interpret normalized scenario dose as a physical drug concentration.
 
 ## Current milestone
 
-Scaffold only. No Hay model files have been vendored, no environment has been
-selected or pinned, and no simulations or effect sizes have been produced.
-Next: select and checksum a model set, then reproduce its unmodified baseline.
+The BAC baseline figure is reproduced and its output/trace/manifest files are
+available locally under `results/bac_baseline/` (ignored by Git). No drug-like
+perturbations, coupling metrics, uncertainty sweeps, or effect sizes have been
+produced. The current NEURON run also reports an endpoint discrepancy:
+`h.t=602.43 ms` for requested `tstop=600 ms`, with adaptive recording vectors
+ending at 593.42 ms. The displayed BAC interval ends at 500 ms; investigate
+this before analyzing responses near the simulation endpoint.
