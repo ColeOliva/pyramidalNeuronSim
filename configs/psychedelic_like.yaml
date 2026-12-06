@@ -1,0 +1,41 @@
+effector: psychedelic_like
+ready: false
+
+# This is a normalized scenario index, not a concentration or receptor
+# occupancy. Quantitative bounds remain unset pending evidence review.
+dose:
+  kind: normalized_scenario_index
+  range: [0.0, 1.0]
+
+parameters:
+  - name: m_current
+    model_mechanism: Im
+    model_variable: null
+    direction: unresolved
+    fractional_change:
+      lower: null
+      upper: null
+      distribution: null
+    evidence:
+      direct_for_serotonin: "Stephens et al. (2018), doi:10.3389/fncir.2018.00002"
+      competing_psychedelic_evidence: "Ekins et al. (2023), bioRxiv preprint, doi:10.1101/2023.10.20.563334"
+    rationale: >-
+      Serotonin-mediated excitation in a subset of mouse mPFC L5 projection
+      neurons involved Kv7/M-current suppression. This does not establish
+      psychedelic modulation of this conductance; the preprint reports
+      increased M-current. Treat direction as unresolved.
+
+  - name: apical_excitatory_drive
+    model_mechanism: external_input
+    model_variable: null
+    direction: unresolved
+    fractional_change:
+      lower: null
+      upper: null
+      distribution: null
+    evidence:
+      indirect: "Ekins et al. (2023), bioRxiv preprint, doi:10.1101/2023.10.20.563334"
+    rationale: >-
+      The preprint reports increased spontaneous excitatory synaptic event
+      frequency in PFC L5 neurons. This is not a measurement of distal tuft
+      input strength or a mapping to a Hay model parameter.

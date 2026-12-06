@@ -1,0 +1,54 @@
+effector: anesthetic_like
+ready: false
+
+# This is a normalized scenario index, not a concentration or receptor
+# occupancy. Quantitative bounds remain unset pending evidence review.
+dose:
+  kind: normalized_scenario_index
+  range: [0.0, 1.0]
+
+parameters:
+  - name: dendritic_inhibition
+    model_mechanism: not_in_upstream_model
+    model_variable: null
+    direction: unresolved
+    fractional_change:
+      lower: null
+      upper: null
+      distribution: null
+    evidence:
+      coupling_observation: "Suzuki et al. (2020), doi:10.1016/j.cell.2020.01.024"
+    rationale: >-
+      Anesthesia disrupted distal-apical-to-soma signaling, but this does not
+      identify increased dendritic GABAergic conductance as the cause. The
+      upstream model does not provide an inhibitory synapse mechanism; adding
+      one would be a documented model extension.
+
+  - name: ih_conductance
+    model_mechanism: Ih
+    model_variable: null
+    direction: unresolved
+    fractional_change:
+      lower: null
+      upper: null
+      distribution: null
+    evidence:
+      coupling_observation: "Suzuki et al. (2020), doi:10.1016/j.cell.2020.01.024"
+    rationale: >-
+      Ih is a candidate conductance to test, not an established cellular
+      mechanism of the reported anesthetic decoupling.
+
+  - name: calcium_conductance
+    model_mechanism: "Ca_HVA and/or Ca_LVAst"
+    model_variable: null
+    direction: unresolved
+    fractional_change:
+      lower: null
+      upper: null
+      distribution: null
+    evidence:
+      coupling_observation: "Suzuki et al. (2020), doi:10.1016/j.cell.2020.01.024"
+    rationale: >-
+      Calcium channels contribute to regenerative dendritic events in the Hay
+      model. Their modulation is a candidate mechanism; neither direction nor
+      quantitative mapping follows from the coupling observation alone.
