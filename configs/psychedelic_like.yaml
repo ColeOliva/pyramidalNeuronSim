@@ -17,13 +17,17 @@ parameters:
       upper: null
       distribution: null
     evidence:
-      direct_for_serotonin: "Stephens et al. (2018), doi:10.3389/fncir.2018.00002"
-      competing_psychedelic_evidence: "Ekins et al. (2023), bioRxiv preprint, doi:10.1101/2023.10.20.563334"
+      serotonergic_analogy: "Stephens et al. (2018), doi:10.3389/fncir.2018.00002"
+      psychedelic_preprint: "Ekins et al. (2023), bioRxiv preprint, not peer reviewed, doi:10.1101/2023.10.20.563334"
     rationale: >-
-      Serotonin-mediated excitation in a subset of mouse mPFC L5 projection
-      neurons involved Kv7/M-current suppression. This does not establish
-      psychedelic modulation of this conductance; the preprint reports
-      increased M-current. Treat direction as unresolved.
+      Stephens et al. report that Kv7 blockade reduces 5-HT-evoked excitation
+      in a subset of mouse mPFC L5 callosal neurons; this is a serotonergic
+      analogy, not a psychedelic result. Ekins et al.'s bioRxiv preprint reports
+      that XE991 attenuated some NBOH-related firing suppression/adaptation,
+      with conductance modeling that increased maximal M/Kv7 conductance.
+      This supports M-current involvement but is not a direct measurement of
+      psychedelic-induced current change in this model. Keep direction
+      unresolved and treat the source as a preprint.
 
   - name: apical_excitatory_drive
     model_mechanism: external_input
@@ -34,8 +38,8 @@ parameters:
       upper: null
       distribution: null
     evidence:
-      indirect: "Ekins et al. (2023), bioRxiv preprint, doi:10.1101/2023.10.20.563334"
+      indirect: "Ekins et al. (2023), bioRxiv preprint, not peer reviewed, doi:10.1101/2023.10.20.563334"
     rationale: >-
-      The preprint reports increased spontaneous excitatory synaptic event
-      frequency in PFC L5 neurons. This is not a measurement of distal tuft
-      input strength or a mapping to a Hay model parameter.
+      The preprint reports increased spontaneous EPSC frequency in PFC L5
+      neurons. This does not measure distal tuft input strength or establish a
+      mapping to a Hay model parameter.

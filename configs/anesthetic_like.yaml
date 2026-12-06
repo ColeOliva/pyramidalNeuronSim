@@ -17,7 +17,7 @@ parameters:
       upper: null
       distribution: null
     evidence:
-      coupling_observation: "Suzuki et al. (2020), doi:10.1016/j.cell.2020.01.024"
+      coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
     rationale: >-
       Anesthesia disrupted distal-apical-to-soma signaling, but this does not
       identify increased dendritic GABAergic conductance as the cause. The
@@ -33,7 +33,7 @@ parameters:
       upper: null
       distribution: null
     evidence:
-      coupling_observation: "Suzuki et al. (2020), doi:10.1016/j.cell.2020.01.024"
+      coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
     rationale: >-
       Ih is a candidate conductance to test, not an established cellular
       mechanism of the reported anesthetic decoupling.
@@ -47,7 +47,7 @@ parameters:
       upper: null
       distribution: null
     evidence:
-      coupling_observation: "Suzuki et al. (2020), doi:10.1016/j.cell.2020.01.024"
+      coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
     rationale: >-
       Calcium channels contribute to regenerative dendritic events in the Hay
       model. Their modulation is a candidate mechanism; neither direction nor
