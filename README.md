@@ -6,14 +6,14 @@ The Figure 4A BAC protocol reproduces three somatic spikes with a distal apical 
 
 ## Status
 
-**Exploratory sweep completed (330/330 valid sets; 1,320 NEURON runs).**
-ModelDB 139653 is pinned to a revision with checksums. All four `BAC_firing.hoc`
-modes and three `Step_current_firing.hoc` presets are reproduced with exact
-`tstop` endpoints (`cvode_exact_tstop`). Unbiased `v1.0.0` coupling metrics,
-validated scenario configs (`configs/*.yaml`), `src/effectors.py`, and
-`src/sweep.py` are implemented and verified (30/30 tests passing). In these
-exploratory scenarios, psychedelic-like and anesthetic-like perturbations do
-**not** move dendrite–soma coupling in simple, robust opposite directions.
+**Study pipeline complete (Steps 1–8); exploratory sweep finished (330/330 valid sets; 1,320 NEURON runs).**
+ModelDB 139653 is pinned to a revision with verified checksums. All baseline
+protocols, frozen `v1.0.0` metrics, validated scenarios, 30/30 tests, and a
+single-command rerun script ([`scripts/run_study.sh`](scripts/run_study.sh))
+are complete. See [`docs/FINDINGS.md`](docs/FINDINGS.md) for the full
+comparison and limitations: in these exploratory scenarios, psychedelic-like and
+anesthetic-like perturbations do **not** move dendrite–soma coupling in simple,
+robust opposite directions.
 
 ## Quickstart
 
@@ -24,7 +24,14 @@ sudo apt update
 sudo apt install -y g++ make python3-venv
 ```
 
-From the repository root in WSL, reproduce the upstream Figure 4A figure:
+To reproduce the entire study (baseline suite + 30 tests + 330-set sweep +
+plots + manifests) in a single WSL command:
+
+```bash
+bash scripts/run_study.sh
+```
+
+Or run individual stages directly:
 
 ```bash
 bash scripts/run_bac.sh
@@ -160,8 +167,9 @@ the mapping from drug class to model parameters?
 - [`configs/`](configs/): validated `ready: true` exploratory scenario definitions (separate hypotheses for competing directions).
 - [`models/hay2011/`](models/hay2011/): pinned ModelDB snapshot and checksums.
 - [`src/reproduce_bac.py`](src/reproduce_bac.py): headless baseline runner.
-- [`scripts/run_bac.sh`](scripts/run_bac.sh): WSL setup and run command.
-- [`requirements-bac.txt`](requirements-bac.txt): pinned baseline environment.
+- [`scripts/run_study.sh`](scripts/run_study.sh) and [`scripts/run_bac.sh`](scripts/run_bac.sh): full-study and upstream Figure 4A rerun commands.
+- [`requirements-bac.txt`](requirements-bac.txt): pinned study environment (17 packages incl. `neuron==9.0.2`, `PyYAML==6.0.5`).
+- [`docs/FINDINGS.md`](docs/FINDINGS.md): structured findings, literature comparison, sensitivity summary, and limitations.
 - [`notebooks/`](notebooks/): validation and analysis guidance.
 - [`results/`](results/): output manifest guidance; generated outputs are
   excluded from Git.

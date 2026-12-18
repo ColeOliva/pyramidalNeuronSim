@@ -94,10 +94,15 @@ hypotheses.
    [`../src/sweep.py`](../src/sweep.py). All 330 4-protocol sets completed
    (`status_counts = {"valid": 330}`, zero dropped runs). Outputs, manifest,
    and three plots are written to Git-ignored `results/exploratory_sweep/`.
-7. **Compare with independent findings.** Distinguish qualitative agreement
-   from validation; document disagreements and limitations.
-8. **Package the rerun.** Pin the tested software environment and provide a
-   single documented command only after the baseline and sweep are runnable.
+7. **Compare with independent findings.** Completed in
+   [`FINDINGS.md`](FINDINGS.md), distinguishing qualitative agreement from
+   validation, documenting tensions (`Ih` decrease, `Im` increase, and tonic
+   drive saturation), and listing model limitations.
+8. **Package the rerun.** Completed in
+   [`../scripts/run_study.sh`](../scripts/run_study.sh) with exact pinned
+   dependencies in [`../requirements-bac.txt`](../requirements-bac.txt)
+   (verified with `bash -n` and `pip install --dry-run`; all 54 ModelDB files
+   pass SHA-256 verification).
 
 ## Frozen outcome definition (v1.0.0)
 
@@ -215,14 +220,17 @@ Do not interpret normalized scenario dose as a physical drug concentration.
 
 ## Current milestone
 
-The exploratory sweep (Steps 1–6) is complete: 330/330 valid 4-protocol sets
-(1,320 NEURON runs, `seed=20261218`) are summarized in
-`results/exploratory_sweep/sweep_manifest.json` and the top-level README.
-Results show fragile, mapping-dependent directions rather than a simple
-opposite-direction law: combined anesthetic-like decoupling (dominated by
-distal shunt and `Ca_HVA`) robustly collapses coupling, whereas `Ih` decrease
-slightly boosts hot-zone synergy, `Im` down vs up diverge, and tonic distal
-drive causes `BAP`-alone plateau saturation that collapses paired coincidence
-synergy (flagged by `single_input_baseline_shifted`). Next steps: **Steps 7–8**
-(structured literature comparison/limitations write-up, optional analysis
-notebook in `notebooks/`, and single-command rerun script in `scripts/`).
+All protocol steps (**1–8**) are complete:
+
+- ModelDB 139653 snapshot verified unchanged via SHA-256.
+- All baseline protocols reproduced with exact `tstop` endpoints
+  (`cvode_exact_tstop`) and verified against upstream HOC scripts.
+- Coupling metrics frozen (`METRIC_SPEC_VERSION = "1.0.0"`) before perturbations.
+- 30/30 unit, parity, effector, and smoke tests pass.
+- Exploratory sweep completed (`330/330` valid 4-protocol sets, `1,320` NEURON
+  runs, `seed = 20261218`).
+- Literature comparison, limitations, and provenance recorded in
+  [`FINDINGS.md`](FINDINGS.md).
+- Single-command rerun packaged in
+  [`../scripts/run_study.sh`](../scripts/run_study.sh) with pinned
+  [`../requirements-bac.txt`](../requirements-bac.txt).
