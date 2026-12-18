@@ -6,14 +6,14 @@ The Figure 4A BAC protocol reproduces three somatic spikes with a distal apical 
 
 ## Status
 
-**Baselines reproduced; `v1.0.0` coupling metrics frozen; effector configs validated; sweep not yet run.**
+**Exploratory sweep completed (330/330 valid sets; 1,320 NEURON runs).**
 ModelDB 139653 is pinned to a revision with checksums. All four `BAC_firing.hoc`
-modes (`BAP`, `EPSP`, `CaBurst`, `BAC`) and three `Step_current_firing.hoc`
-presets (`0.619`, `0.793`, `1.507 nA`) are reproduced in Python with exact
-`tstop` endpoints (`cvode_exact_tstop`), tested on Ubuntu WSL2 with Python
-3.14.4 and NEURON 9.0.2. Unbiased `v1.0.0` coupling metrics, validated
-evidence-linked scenarios (`configs/*.yaml`), and `src/effectors.py` pass 25/25
-tests; the parameter sweep (`src/sweep.py`) and analysis notebook remain.
+modes and three `Step_current_firing.hoc` presets are reproduced with exact
+`tstop` endpoints (`cvode_exact_tstop`). Unbiased `v1.0.0` coupling metrics,
+validated scenario configs (`configs/*.yaml`), `src/effectors.py`, and
+`src/sweep.py` are implemented and verified (30/30 tests passing). In these
+exploratory scenarios, psychedelic-like and anesthetic-like perturbations do
+**not** move dendrite–soma coupling in simple, robust opposite directions.
 
 ## Quickstart
 
@@ -38,12 +38,19 @@ To run the full baseline protocol suite (`BAP`, `EPSP`, `CaBurst`, `BAC`, and
 ~/.venv-neuron-bac/bin/python -m src.protocols --output-dir results/baseline_validation
 ```
 
-To run the validation test suite (20 tests covering signal math, validity
+To run the validation test suite (30 tests covering signal math, validity
 gates, zero-response guards, upstream HOC parity, NEURON baseline regression,
-and sequential state isolation):
+effector identity/physics, sweep LHS determinism, and manifest completeness):
 
 ```bash
 ~/.venv-neuron-bac/bin/python -m unittest discover -s tests -v
+```
+
+To reproduce the exploratory sweep (330 4-protocol sets across 10 scenarios,
+`seed=20261218`, ~95 s on 6 workers):
+
+```bash
+~/.venv-neuron-bac/bin/python -m src.sweep --dose-levels 0.0 0.25 0.5 0.75 1.0 --n-samples 8 --seed 20261218 --workers 6 --output-dir results/exploratory_sweep
 ```
 
 The upstream runner compiles mechanisms in a temporary copy and writes the
@@ -85,6 +92,44 @@ Generated figures, traces, and manifests live locally in Git-ignored
 `results/bac_baseline/` and `results/baseline_validation/`. These are baseline
 reproduction values, not evidence about drug-like perturbations.
 
+### Exploratory perturbation sweep (seed `20261218`)
+
+All 330 `(BAP, EPSP, BAC, CaBurst)` sets completed with `status = "valid"`
+(`0` solver failures, `0` invalid physiology). Outputs live locally in
+Git-ignored `results/exploratory_sweep/`. **These are exploratory model
+sensitivity outcomes using analyst-selected ranges, not measured drug effects.**
+
+| Scenario (`dose = 1.0` medians) | `BAP / EPSP / BAC / CaB` spikes | `ΔN_syn` | `ΔA_soma` (mV·ms) | `ΔA_hotzone` (mV·ms) | `ΔCa²⁺_hz` (mM·ms) | `EPSP` tr / `bAP` inv |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline (`dose = 0`) | `1 / 0 / 3 / 1` | `+2.0` | `+310.7` | `+1678.7` | `+0.02354` | `0.165 / 0.298` |
+| `anesthetic_combined_decoupling` | `1 / 0 / 1 / 0` | `+0.0` | `+58.5` | `+86.1` | `-0.00030` | `0.152 / 0.158` |
+| `anesthetic_ca_down` | `1 / 0 / 2 / 0` | `+1.0` | `+277.6` | `+1481.0` | `+0.01349` | `0.165 / 0.286` |
+| `anesthetic_dendritic_shunt` | `1 / 0 / 2 / 0` | `+1.0` | `+279.8` | `+1460.7` | `+0.02094` | `0.144 / 0.184` |
+| `anesthetic_ih_down` | `1 / 0 / 3 / 1` | `+2.0` | `+318.7` | `+1795.5` | `+0.02526` | `0.173 / 0.230` |
+| `anesthetic_ih_up` | `1 / 0 / 2 / 1` | `+1.0` | `+327.0` | `+1505.9` | `+0.02177` | `0.158 / 0.315` |
+| `psychedelic_im_down` | `1 / 0 / 3 / 1.5` | `+2.0` | `+225.1` | `+1805.7` | `+0.02383` | `0.165 / 0.302` |
+| `psychedelic_im_up` | `1 / 0 / 2 / 1` | `+1.0` | `+239.2` | `+1456.1` | `+0.02223` | `0.165 / 0.293` |
+| `psychedelic_bg_drive` | `2.5 / 0 / 3 / 2` | `+0.5` | `-225.3` | `-158.8` | `+0.00030` | `0.169 / 0.528` |
+| `psychedelic_im_down_plus_drive` | `3 / 0 / 3 / 2` | `+0.0` | `-180.4` | `-132.2` | `+0.00004` | `0.169 / 0.540` |
+| `psychedelic_im_up_plus_drive` | `2 / 0 / 2 / 1` | `+0.0` | `-198.4` | `-183.2` | `+0.00027` | `0.169 / 0.512` |
+
+Key takeaways:
+
+- **No simple opposite-direction law:** the direction of the psychedelic-like
+  branch depends entirely on the assumed mechanism (`Im` down vs `Im` up vs
+  tonic distal drive).
+- **Decoupling is dominated by shunting and `Ca_HVA`:** inside
+  `anesthetic_combined_decoupling`, tonic distal shunt (`ρ = -0.73` to `-0.92`)
+  and `Ca_HVA` decrease (`ρ = +0.43` to `+0.83`) drive decoupling far more
+  strongly than `Ca_LVAst` (`ρ = +0.02` to `+0.48`); `anesthetic_ih_down`
+  slightly *increases* hot-zone synergy (`+1795.5 mV·ms`).
+- **Tonic drive produces saturation, not stronger coincidence synergy:** the
+  `single_input_baseline_shifted` flag triggered in `21/33` (`bg_drive`),
+  `26/33` (`im_down_plus_drive`), and `17/33` (`im_up_plus_drive`) runs
+  because `BAP` alone triggered the dendritic Ca²⁺ plateau (`bap_invasion_ratio`
+  `0.298 → 0.51–0.54`, `2–3` spikes), collapsing *paired* supralinear synergy
+  to `~0` or negative values.
+
 ### Literature context
 
 These observations motivate the question, **not results from the Hay model**:
@@ -111,7 +156,7 @@ the mapping from drug class to model parameters?
 - [`src/protocols.py`](src/protocols.py): cached ModelDB loader, `BAC`/`BAP`/`EPSP`/`CaBurst` and `Step_current_firing.hoc` runners, exact-`tstop` `CVode` handling, and passive hot-zone/`[Ca²⁺]` observers.
 - [`src/metrics.py`](src/metrics.py): frozen `v1.0.0` unbiased coupling metrics, zero/near-zero guards, and validity gating.
 - [`src/effectors.py`](src/effectors.py): validated YAML scenario loader, deterministic sampler, and NEURON-safe perturbation builder (zero-dose exact identity).
-- [`src/sweep.py`](src/sweep.py): module scaffold (not yet implemented).
+- [`src/sweep.py`](src/sweep.py): seeded stratified-dose LHS sweep runner, failure-preserving CSV/JSON manifest writer, Spearman sensitivity, and summary plots.
 - [`configs/`](configs/): validated `ready: true` exploratory scenario definitions (separate hypotheses for competing directions).
 - [`models/hay2011/`](models/hay2011/): pinned ModelDB snapshot and checksums.
 - [`src/reproduce_bac.py`](src/reproduce_bac.py): headless baseline runner.

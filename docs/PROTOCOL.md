@@ -88,10 +88,12 @@ hypotheses.
    bounds are labeled `analyst_selected_exploratory_sensitivity`. Zero-dose
    identity and physical mechanism behavior are verified in
    [`../tests/test_effectors.py`](../tests/test_effectors.py).
-6. **Sweep and analyze.** Sample dose and parameter uncertainty jointly with a
-   recorded method and seed. Report the sampling design, failed simulations,
-   invalid physiology (including depolarization block), effect distributions,
-   and sensitivity to individual assumptions.
+6. **Sweep and analyze.** Completed exploratory sweep (`seed=20261218`,
+   `dose_levels=[0.0, 0.25, 0.5, 0.75, 1.0]`, `n_samples=8` per non-zero dose,
+   stratified-dose LHS, `include_caburst=True`, `workers=6`) via
+   [`../src/sweep.py`](../src/sweep.py). All 330 4-protocol sets completed
+   (`status_counts = {"valid": 330}`, zero dropped runs). Outputs, manifest,
+   and three plots are written to Git-ignored `results/exploratory_sweep/`.
 7. **Compare with independent findings.** Distinguish qualitative agreement
    from validation; document disagreements and limitations.
 8. **Package the rerun.** Pin the tested software environment and provide a
@@ -192,10 +194,10 @@ docs/PROTOCOL.md      Research sequence and reproducibility protocol
 
 The baseline protocol runners (`reproduce_bac.py`, `protocols.py`), frozen
 `v1.0.0` coupling metrics (`metrics.py`), validated perturbation configs
-(`configs/*.yaml`), and effector loader/applier (`effectors.py`) are
-implemented and tested (25/25 passing). Only `sweep.py` and the analysis
-notebook remain to be built. Do not interpret normalized scenario dose as a
-physical drug concentration.
+(`configs/*.yaml`), effector loader/applier (`effectors.py`), and LHS sweep
+runner (`sweep.py`) are implemented and tested (30/30 passing). The first
+exploratory sweep is complete (`results/exploratory_sweep/`, ignored by Git).
+Do not interpret normalized scenario dose as a physical drug concentration.
 
 ## Reproducibility and data handling
 
@@ -213,14 +215,14 @@ physical drug concentration.
 
 ## Current milestone
 
-All baseline protocols (`BAP`, `EPSP`, `CaBurst`, `BAC`, and
-`Step_current_firing.hoc` at `0.619`, `0.793`, `1.507 nA`) are reproduced and
-verified in Python with `cvode_exact_tstop` resolving the upstream `CVode`
-endpoint overshoot (`h.t=602.43 ms` / `3016.21 ms` for `tstop=600` / `3000 ms`).
-Outcome metrics are frozen (`METRIC_SPEC_VERSION = "1.0.0"`) in
-[`../src/metrics.py`](../src/metrics.py) and evaluated on the unperturbed
-baseline (outputs in Git-ignored `results/baseline_validation/`). No drug-like
-perturbations, effector mappings, or uncertainty sweeps have been executed.
-Next step: **Step 6 — uncertainty sweep and analysis** via
-[`../src/sweep.py`](../src/sweep.py) and an analysis notebook in
-[`../notebooks/`](../notebooks/).
+The exploratory sweep (Steps 1–6) is complete: 330/330 valid 4-protocol sets
+(1,320 NEURON runs, `seed=20261218`) are summarized in
+`results/exploratory_sweep/sweep_manifest.json` and the top-level README.
+Results show fragile, mapping-dependent directions rather than a simple
+opposite-direction law: combined anesthetic-like decoupling (dominated by
+distal shunt and `Ca_HVA`) robustly collapses coupling, whereas `Ih` decrease
+slightly boosts hot-zone synergy, `Im` down vs up diverge, and tonic distal
+drive causes `BAP`-alone plateau saturation that collapses paired coincidence
+synergy (flagged by `single_input_baseline_shifted`). Next steps: **Steps 7–8**
+(structured literature comparison/limitations write-up, optional analysis
+notebook in `notebooks/`, and single-command rerun script in `scripts/`).
