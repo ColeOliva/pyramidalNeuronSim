@@ -53,17 +53,22 @@ hypotheses.
    model set are recorded in [`../models/hay2011/README.md`](../models/hay2011/README.md).
    A SHA-256 manifest covers the 54 upstream files; the archive has no explicit
    license file, so no license is inferred.
-2. **Reproduce the baseline.** The Figure 4A BAC protocol has been run with
-   NEURON 9.0.2. The runner compiles mechanisms and executes a temporary copy
-   of the upstream HOC script, replacing GUI setup with `stdrun.hoc` and
-   removing only GUI objects/plot calls. It preserves the model, stimuli,
-   solver, and recording declarations. The resulting figure qualitatively
-   matches the original ModelDB demo. Somatic step and distal-input-only
-   protocols remain to be reproduced.
-3. **Freeze the outcome definition.** Specify stimulation locations, timing,
-   intensities, recording site, response window, spike detection, calcium
-   measure, and coupling calculation before examining perturbation results.
-   Include a rule for zero or near-zero single-input responses.
+2. **Reproduce the baseline.** Completed for both `BAC_firing.hoc` and
+   `Step_current_firing.hoc` with NEURON 9.0.2 (`L5PCbiophys3` + `cell1.asc`).
+   [`../src/reproduce_bac.py`](../src/reproduce_bac.py) runs a temporary copy
+   of the upstream Figure 4A HOC script (removing only GUI/plot calls).
+   [`../src/protocols.py`](../src/protocols.py) loads the pinned snapshot
+   directly in Python with external SHA-256-cached MOD compilation, reproduces
+   all four `BAC_firing.hoc` modes (`BAP`, `EPSP`, `CaBurst`, `BAC`) and all
+   three `Step_current_firing.hoc` presets (`0.619`, `0.793`, `1.507 nA`), and
+   resolves the upstream `CVode` endpoint overshoot via `cvode.event(tstop)`
+   plus exact solved-state endpoint appending (`cvode_exact_tstop`). Parity
+   checks match the upstream `BAC` manifest and headless
+   `Step_current_firing.hoc` (`0.793 nA`) bit-for-bit on spike times and
+   interior peaks; sequential in-process runs match fresh-process runs.
+3. **Freeze the outcome definition.** Completed (`METRIC_SPEC_VERSION = "1.0.0"`)
+   in [`../src/metrics.py`](../src/metrics.py) and frozen below **before** any
+   drug-like perturbation simulations have been executed.
 4. **Validate the implementation.** Add tests for protocol construction,
    metric edge cases, and baseline behavior. Preserve canonical baseline
    outputs for regression checks.
@@ -80,6 +85,84 @@ hypotheses.
 8. **Package the rerun.** Pin the tested software environment and provide a
    single documented command only after the baseline and sweep are runnable.
 
+## Frozen outcome definition (v1.0.0)
+
+Locked in [`../src/metrics.py`](../src/metrics.py) (`METRIC_SPEC_VERSION = "1.0.0"`)
+before running any perturbation sweeps. Any later revision requires a version
+bump and documented justification.
+
+### Protocol and recording geometry
+
+- **Stimulus triad (matched per cell parameter set):** `BAP` (1.9 nA, 5 ms
+  somatic pulse at `295 ms`), `EPSP` (0.5 nA `epsp`, `tau0=0.5 ms`,
+  `tau1=5.0 ms`, `onset=300 ms` at max-diam `apic` near `620 μm`:
+  `apic[36](0.9723)`, `617.35 μm`), and `BAC` (both paired with `BACdt=5 ms`).
+  `CaBurst` (`3× EPSP`, `1.5 nA`, no somatic pulse) is included as a secondary
+  pure-dendritic transfer probe.
+- **Recording sites:** `soma[0](0.5)`, proximal apical (`~400 μm`:
+  `apic[36](0.0753)`, `390.96 μm`), canonical distal apical (`~620 μm`:
+  `apic[36](0.9723)`, `617.35 μm`), and passive hot-zone observer (`~785 μm`:
+  `apic[51](0.4468)`, `776.87 μm`, inside `L5PCbiophys3`'s `685–885 μm`
+  `Ca_HVA`/`Ca_LVAst` hot zone). Intracellular `[Ca²⁺]` (`cai`) is recorded
+  passively at the soma, `620 μm`, and `785 μm` sites.
+- **Solver & endpoint handling:** `CVode` (`v_init=-80 mV`, `tstop=600 ms`)
+  with `cvode_exact_tstop` (`cvode.event(tstop)` plus exact post-run state
+  appended at `tstop` when `tvec[-1] < h.t`, flagged via
+  `endpoint_appended: true`).
+- **Time windows:** pre-stimulus spike check `[100, 290) ms`, baseline rest
+  `[200, 290) ms`, spike window `[285, 400] ms`, response integral/plateau
+  window `[295, 400] ms`, late post-response check `[450, 600] ms`, terminal
+  rest check `[550, 600] ms`. All window boundaries and threshold crossings are
+  linearly interpolated on the adaptive `CVode` grid.
+- **Spike detection:** upward crossing of `0.0 mV` with a `2.0 ms` refractory
+  lockout (`APCount` at `-10.0 mV` is kept separately in `run_step_protocol`
+  for upstream `Step_current_firing.hoc` parity).
+
+### Unbiased metric suite
+
+No single ratio defines coupling; additive, continuous, directional, and
+calcium readouts are reported together to prevent ratio blow-up and
+baseline-excitability confounding:
+
+- **Co-primary additive synergy (zero-safe):**
+  - `delta_spike_synergy = N_BAC - (N_BAP + N_EPSP)`
+  - `delta_soma_depol_area_mV_ms = A_soma,BAC - (A_soma,BAP + A_soma,EPSP)`
+  - `delta_distal_depol_area_mV_ms = A_dist,BAC - (A_dist,BAP + A_dist,EPSP)`
+    (plus `delta_hotzone_depol_area_mV_ms` at `~785 μm`), where `A` is the exact
+    trapezoidal integral of `max(V(t) - V_rest, 0)` over `[295, 400] ms`.
+- **Always-reported single-input baselines & confound flag:** raw `N_BAP`,
+  `N_EPSP`, `N_BAC`, and `CaBurst` spike count/area/plateau. When
+  `N_BAP != 1` or `N_EPSP != 0`, `flags` includes
+  `"single_input_baseline_shifted"` (informational flag, not an exclusion).
+- **Secondary directional transfer (pairing-free):** `epsp_transfer_ratio`
+  (soma `ΔV_peak` / distal `ΔV_peak` in `EPSP`) and `bap_invasion_ratio`
+  (distal `ΔV_peak` / soma `ΔV_peak` in `BAP`).
+- **Secondary distal regenerative & calcium synergy:** `delta_distal_peak_boost_mV`,
+  `delta_distal_plateau_dur_ms` (total interpolated time `>= -30 mV`),
+  hot-zone equivalents, and `delta_*_cai_integral_mM_ms` (positive `[Ca²⁺]`
+  area above baseline).
+- **Guarded normalized ratios & zero/near-zero rules:** returned as `None`
+  with an explanatory entry in `metric_notes` whenever a denominator falls
+  below its threshold:
+  - `spike_synergy_ratio`: requires `N_BAP + N_EPSP >= 1`.
+  - `*_area_synergy_index`: requires `A_BAP + A_EPSP >= 50.0 mV·ms`.
+  - `epsp_transfer_ratio`: requires distal `ΔV_peak >= 1.0 mV`.
+  - `bap_invasion_ratio`: requires somatic `ΔV_peak >= 10.0 mV`.
+
+### Uniform validity gating
+
+Every run is classified as `"valid"`, `"invalid_physiology"`, or
+`"solver_failure"` with explicit `reasons` (finite raw measurements are still
+retained for `invalid_physiology` runs):
+
+- `solver_failure`: missing/non-finite/non-monotonic traces or missing
+  `[200, 400] ms` coverage.
+- `invalid_physiology`: somatic rest outside `[-100, -55] mV`, any spike in
+  `[100, 290) ms` (`pre_stim_spontaneous_firing`), somatic `V >= -40 mV`
+  continuously for `>= 50 ms` or terminal `[550, 600] ms` mean `>= -40 mV`
+  (`depolarization_block`), or `>= 2` spikes in `[450, 600] ms`
+  (`post_stim_runaway_firing`).
+
 ## Repository layout
 
 ```text
@@ -95,9 +178,10 @@ references.bib        Bibliographic records for cited research
 docs/PROTOCOL.md      Research sequence and reproducibility protocol
 ```
 
-The BAC reproduction runner is executable. The coupling, effector, and sweep
-modules and the drug-like configurations remain scaffolds. The YAML files are
-marked `ready: false` and leave quantitative bounds unset until evidence
+The baseline protocol runners (`reproduce_bac.py`, `protocols.py`) and frozen
+`v1.0.0` coupling metrics (`metrics.py`) are implemented. The effector and
+sweep modules and the drug-like configurations remain scaffolds. The YAML files
+are marked `ready: false` and leave quantitative bounds unset until evidence
 justifies them. Do not interpret normalized scenario dose as a physical drug
 concentration.
 
@@ -117,10 +201,12 @@ concentration.
 
 ## Current milestone
 
-The BAC baseline figure is reproduced and its output/trace/manifest files are
-available locally under `results/bac_baseline/` (ignored by Git). No drug-like
-perturbations, coupling metrics, uncertainty sweeps, or effect sizes have been
-produced. The current NEURON run also reports an endpoint discrepancy:
-`h.t=602.43 ms` for requested `tstop=600 ms`, with adaptive recording vectors
-ending at 593.42 ms. The displayed BAC interval ends at 500 ms; investigate
-this before analyzing responses near the simulation endpoint.
+All baseline protocols (`BAP`, `EPSP`, `CaBurst`, `BAC`, and
+`Step_current_firing.hoc` at `0.619`, `0.793`, `1.507 nA`) are reproduced and
+verified in Python with `cvode_exact_tstop` resolving the upstream `CVode`
+endpoint overshoot (`h.t=602.43 ms` / `3016.21 ms` for `tstop=600` / `3000 ms`).
+Outcome metrics are frozen (`METRIC_SPEC_VERSION = "1.0.0"`) in
+[`../src/metrics.py`](../src/metrics.py) and evaluated on the unperturbed
+baseline (outputs in Git-ignored `results/baseline_validation/`). No drug-like
+perturbations, effector mappings, or uncertainty sweeps have been executed.
+Next step: **Step 4 — unit and regression tests** in `tests/`.

@@ -6,10 +6,13 @@ The Figure 4A BAC protocol reproduces three somatic spikes with a distal apical 
 
 ## Status
 
-**Baseline reproduced; perturbation study not started.** ModelDB 139653 is
-pinned to a revision with checksums. The BAC environment is dependency-pinned
-and tested on Ubuntu 26.04 WSL2 with Python 3.14.4; the coupling, effector, and
-sweep modules/configurations remain scaffolds.
+**Baselines reproduced; `v1.0.0` coupling metrics frozen; perturbation study not started.**
+ModelDB 139653 is pinned to a revision with checksums. All four `BAC_firing.hoc`
+modes (`BAP`, `EPSP`, `CaBurst`, `BAC`) and three `Step_current_firing.hoc`
+presets (`0.619`, `0.793`, `1.507 nA`) are reproduced in Python with exact
+`tstop` endpoints (`cvode_exact_tstop`), tested on Ubuntu WSL2 with Python
+3.14.4 and NEURON 9.0.2. Unbiased `v1.0.0` coupling metrics are implemented and
+frozen; tests, effector configurations, and sweeps remain to be built.
 
 ## Quickstart
 
@@ -20,38 +23,58 @@ sudo apt update
 sudo apt install -y g++ make python3-venv
 ```
 
-From the repository root in WSL, reproduce the baseline figure:
+From the repository root in WSL, reproduce the upstream Figure 4A figure:
 
 ```bash
 bash scripts/run_bac.sh
 ```
 
-The script creates a pinned Python environment if needed, compiles mechanisms
-in a temporary copy, and writes the figure, traces, and run manifest to
-`results/bac_baseline/`. The upstream ModelDB snapshot stays unchanged. See
-[`models/hay2011/README.md`](models/hay2011/README.md) and
-[`docs/PROTOCOL.md`](docs/PROTOCOL.md).
+To run the full baseline protocol suite (`BAP`, `EPSP`, `CaBurst`, `BAC`, and
+`Step_current_firing.hoc` presets) with cached MOD compilation and exact
+`tstop` recording:
+
+```bash
+~/.venv-neuron-bac/bin/python -m src.protocols --output-dir results/baseline_validation
+```
+
+The upstream runner compiles mechanisms in a temporary copy and writes the
+figure, traces, and run manifest to `results/bac_baseline/`. The ModelDB
+snapshot stays unchanged. See [`models/hay2011/README.md`](models/hay2011/README.md)
+and [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 
 ## Results so far
 
 ### Baseline simulation
 
-The ModelDB Figure 4A BAC protocol ran with NEURON 9.0.2 and the
-`L5PCbiophys3` model:
+All upstream `BAC_firing.hoc` modes and `Step_current_firing.hoc` presets were
+reproduced with NEURON 9.0.2 and `L5PCbiophys3` + `cell1.asc`:
 
-- Three somatic threshold crossings were recorded at 297.94, 307.65, and
-  325.69 ms.
-- Distal apical voltage at 620 μm peaked at +6.42 mV during 300–350 ms.
-- The voltage traces qualitatively match the upstream ModelDB Figure 4A demo
-  image. This is a baseline reproduction, not evidence about drug-like
-  perturbations.
-- The run requested `tstop=600 ms`; NEURON reported `h.t=602.43 ms`, while the
-  adaptive recording vectors ended at 593.42 ms. The plotted window ends at
-  500 ms, but endpoint behavior needs investigation before relying on late-run
-  measurements.
+| Protocol | Somatic spikes | Distal peak (620 μm) | Endpoint (`h.t` / recorded) |
+|---|---:|---:|---:|
+| `BAP` (1.9 nA soma pulse) | 1 (`297.94 ms`) | `-37.03 mV` | `600.00 / 600.00 ms` |
+| `EPSP` (0.5 nA distal input) | 0 | `-59.58 mV` | `600.00 / 600.00 ms` |
+| `CaBurst` (1.5 nA distal input) | 1 (`321.18 ms`) | `+7.46 mV` | `600.00 / 600.00 ms` |
+| `BAC` (paired, `BACdt=5 ms`) | 3 (`297.94`, `307.65`, `325.69 ms`) | `+6.42 mV` | `600.00 / 600.00 ms` |
+| `Step` (`0.619 / 0.793 / 1.507 nA`) | `22 / 27 / 39` (`APCount`, `-10 mV`) | — | `3000.00 / 3000.00 ms` |
 
-The figure, raw traces, and run manifest are generated locally in the
-Git-ignored `results/bac_baseline/` directory. They are not committed.
+- The upstream HOC scripts overshoot `tstop` under adaptive `CVode`
+  (`h.t=602.43 ms` / `3016.21 ms`; recorded `t` ending at `593.42 ms` in
+  `BAC_firing.hoc`). `src/protocols.py` resolves this via
+  `cvode.event(tstop)` plus exact post-run state appending
+  (`cvode_exact_tstop`), preserving interior adaptive points and matching
+  upstream spike times bit-for-bit.
+- Baseline `v1.0.0` coupling metrics ([`src/metrics.py`](src/metrics.py),
+  frozen before any perturbation runs): `delta_spike_synergy = +2`,
+  `delta_soma_depol_area_mV_ms = +310.71`,
+  `delta_distal_depol_area_mV_ms = +1355.68` (`620 μm`),
+  `delta_hotzone_depol_area_mV_ms = +1678.74` (`776.87 μm` passive hot-zone
+  readout), `epsp_transfer_ratio = 0.165`, `bap_invasion_ratio = 0.298`,
+  `delta_hotzone_cai_integral_mM_ms = 0.0235 mM·ms` (`13.6×` larger than at
+  `620 μm`). All validity gates pass (`status = "valid"`).
+
+Generated figures, traces, and manifests live locally in Git-ignored
+`results/bac_baseline/` and `results/baseline_validation/`. These are baseline
+reproduction values, not evidence about drug-like perturbations.
 
 ### Literature context
 
@@ -76,7 +99,9 @@ the mapping from drug class to model parameters?
 
 ## Project contents
 
-- [`src/`](src/): protocol, metric, effector, and sweep module scaffolds.
+- [`src/protocols.py`](src/protocols.py): cached ModelDB loader, `BAC`/`BAP`/`EPSP`/`CaBurst` and `Step_current_firing.hoc` runners, exact-`tstop` `CVode` handling, and passive hot-zone/`[Ca²⁺]` observers.
+- [`src/metrics.py`](src/metrics.py): frozen `v1.0.0` unbiased coupling metrics, zero/near-zero guards, and validity gating.
+- [`src/effectors.py`](src/effectors.py) and [`src/sweep.py`](src/sweep.py): module scaffolds (not yet implemented).
 - [`configs/`](configs/): evidence-linked, not-yet-runnable hypotheses.
 - [`models/hay2011/`](models/hay2011/): pinned ModelDB snapshot and checksums.
 - [`src/reproduce_bac.py`](src/reproduce_bac.py): headless baseline runner.
