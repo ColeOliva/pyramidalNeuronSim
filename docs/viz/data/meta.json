@@ -1,0 +1,533 @@
+{
+  "modeldb_accession": 139653,
+  "modeldb_revision": "50a4aab3ce5c295ad16a134c5d9261b7cc3fbe58",
+  "model_variant": "L5PCbiophys3; cell1.asc",
+  "metric_spec_version": "1.0.0",
+  "v_quant_min": -90.0,
+  "v_quant_max": 45.0,
+  "n_segments": 642,
+  "times_ms": [
+    285.0,
+    286.5,
+    288.0,
+    289.5,
+    291.0,
+    292.5,
+    294.0,
+    294.35,
+    294.7,
+    295.05,
+    295.4,
+    295.75,
+    296.1,
+    296.45,
+    296.8,
+    297.15,
+    297.5,
+    297.85,
+    298.2,
+    298.55,
+    298.9,
+    299.25,
+    299.6,
+    299.95,
+    300.3,
+    300.65,
+    301.0,
+    301.35,
+    301.7,
+    302.05,
+    302.4,
+    302.75,
+    303.1,
+    303.45,
+    303.8,
+    304.15,
+    304.5,
+    304.85,
+    305.2,
+    305.55,
+    305.9,
+    306.25,
+    306.6,
+    306.95,
+    307.3,
+    307.65,
+    308.0,
+    308.35,
+    308.7,
+    309.05,
+    309.4,
+    309.75,
+    310.1,
+    310.45,
+    310.8,
+    311.15,
+    311.5,
+    311.85,
+    312.2,
+    312.55,
+    312.9,
+    313.25,
+    313.6,
+    313.95,
+    314.3,
+    314.65,
+    315.0,
+    315.35,
+    315.7,
+    316.05,
+    316.4,
+    316.75,
+    317.1,
+    317.45,
+    317.8,
+    318.15,
+    318.5,
+    318.85,
+    319.2,
+    319.55,
+    319.9,
+    320.25,
+    320.6,
+    320.95,
+    321.3,
+    321.65,
+    322.0,
+    322.35,
+    322.7,
+    323.05,
+    323.4,
+    323.75,
+    324.1,
+    324.45,
+    324.8,
+    325.15,
+    325.5,
+    325.85,
+    326.2,
+    326.55,
+    326.9,
+    327.25,
+    327.6,
+    327.95,
+    328.3,
+    328.65,
+    329.0,
+    329.35,
+    329.7,
+    330.05,
+    330.4,
+    330.75,
+    331.1,
+    331.45,
+    331.8,
+    332.15,
+    332.5,
+    332.85,
+    333.2,
+    333.55,
+    333.9,
+    334.25,
+    334.6,
+    334.95,
+    335.3,
+    335.65,
+    336.0,
+    336.35,
+    336.7,
+    337.05,
+    337.4,
+    337.75,
+    338.1,
+    338.45,
+    338.8,
+    339.15,
+    339.5,
+    339.85,
+    340.0,
+    341.5,
+    343.0,
+    344.5,
+    346.0,
+    347.5,
+    349.0,
+    350.5,
+    352.0,
+    353.5,
+    355.0,
+    356.5,
+    358.0,
+    359.5,
+    361.0,
+    362.5,
+    364.0,
+    365.5,
+    367.0,
+    368.5,
+    370.0,
+    371.5,
+    373.0,
+    374.5,
+    376.0,
+    377.5,
+    379.0,
+    380.5,
+    382.0,
+    383.5,
+    385.0,
+    386.5,
+    388.0,
+    389.5,
+    391.0,
+    392.5,
+    394.0,
+    395.0
+  ],
+  "dose_levels": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "modes": [
+    "BAC",
+    "BAP",
+    "EPSP",
+    "CaBurst"
+  ],
+  "stimulus": {
+    "soma_pulse_start_ms": 295.0,
+    "soma_pulse_end_ms": 300.0,
+    "epsp_onset_ms": 300.0
+  },
+  "baseline_file": "baseline.json.gz",
+  "baseline_size_kb": 135.6,
+  "scenarios": [
+    {
+      "name": "anesthetic_ih_down",
+      "effector": "anesthetic_like",
+      "label": "Apical Ih decrease (candidate)",
+      "description": "Tests reduced apical Ih conductance while preserving its spatial distribution along the apical tree.",
+      "file": "anesthetic_ih_down.json.gz",
+      "size_kb": 539.0,
+      "parameters": [
+        {
+          "name": "apical_ih_scale",
+          "mode": "fractional_scale",
+          "variable": "gIhbar_Ih",
+          "compartment": "apical",
+          "direction": "decrease",
+          "range": [
+            -0.8,
+            -0.1
+          ],
+          "midpoint": -0.45,
+          "evidence_tier": "candidate_mechanism_hypothesis",
+          "units": "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        }
+      ]
+    },
+    {
+      "name": "anesthetic_ih_up",
+      "effector": "anesthetic_like",
+      "label": "Apical Ih increase (opposite-direction control)",
+      "description": "Opposite-direction sensitivity scenario testing increased apical Ih conductance because the coupling observation does not constrain sign.",
+      "file": "anesthetic_ih_up.json.gz",
+      "size_kb": 544.1,
+      "parameters": [
+        {
+          "name": "apical_ih_scale",
+          "mode": "fractional_scale",
+          "variable": "gIhbar_Ih",
+          "compartment": "apical",
+          "direction": "increase",
+          "range": [
+            0.1,
+            1.0
+          ],
+          "midpoint": 0.55,
+          "evidence_tier": "candidate_mechanism_hypothesis",
+          "units": "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        }
+      ]
+    },
+    {
+      "name": "anesthetic_ca_down",
+      "effector": "anesthetic_like",
+      "label": "Apical Ca_HVA and Ca_LVAst decrease (candidate)",
+      "description": "Independently reduces apical high- and low-voltage-activated calcium conductances while preserving the 685-885 um hot-zone spatial profile.",
+      "file": "anesthetic_ca_down.json.gz",
+      "size_kb": 498.8,
+      "parameters": [
+        {
+          "name": "apical_ca_hva_scale",
+          "mode": "fractional_scale",
+          "variable": "gCa_HVAbar_Ca_HVA",
+          "compartment": "apical",
+          "direction": "decrease",
+          "range": [
+            -0.8,
+            -0.1
+          ],
+          "midpoint": -0.45,
+          "evidence_tier": "candidate_mechanism_hypothesis",
+          "units": "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        },
+        {
+          "name": "apical_ca_lva_scale",
+          "mode": "fractional_scale",
+          "variable": "gCa_LVAstbar_Ca_LVAst",
+          "compartment": "apical",
+          "direction": "decrease",
+          "range": [
+            -0.8,
+            -0.1
+          ],
+          "midpoint": -0.45,
+          "evidence_tier": "candidate_mechanism_hypothesis",
+          "units": "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        }
+      ]
+    },
+    {
+      "name": "anesthetic_dendritic_shunt",
+      "effector": "anesthetic_like",
+      "label": "Tonic distal shunting conductance (model extension)",
+      "description": "Adds a steady GABA_A-like ohmic shunting conductance at the 620 um apical site using built-in SEClamp with reversal -72.0 mV (matching baseline distal rest -71.91 mV to avoid artificial hyperpolarization toward e_pas=-90 mV). No upstream MOD files are modified.",
+      "file": "anesthetic_dendritic_shunt.json.gz",
+      "size_kb": 446.8,
+      "parameters": [
+        {
+          "name": "tonic_distal_shunt_nS",
+          "mode": "additive_tonic_shunt",
+          "variable": "rs",
+          "compartment": "apic[distal_620um]",
+          "direction": "increase",
+          "range": [
+            1.0,
+            20.0
+          ],
+          "midpoint": 10.5,
+          "evidence_tier": "model_extension_candidate",
+          "units": "nS (rs_MOhm = 1000 / (dose * g_nS))"
+        }
+      ]
+    },
+    {
+      "name": "anesthetic_combined_decoupling",
+      "effector": "anesthetic_like",
+      "label": "Combined candidate decoupling (Ca down + Ih down + distal shunt)",
+      "description": "Joint exploratory scenario combining independent draws of apical Ca_HVA decrease, Ca_LVAst decrease, Ih decrease, and tonic distal shunting.",
+      "file": "anesthetic_combined_decoupling.json.gz",
+      "size_kb": 412.2,
+      "parameters": [
+        {
+          "name": "apical_ca_hva_scale",
+          "mode": "fractional_scale",
+          "variable": "gCa_HVAbar_Ca_HVA",
+          "compartment": "apical",
+          "direction": "decrease",
+          "range": [
+            -0.8,
+            -0.1
+          ],
+          "midpoint": -0.45,
+          "evidence_tier": "candidate_mechanism_hypothesis",
+          "units": "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        },
+        {
+          "name": "apical_ca_lva_scale",
+          "mode": "fractional_scale",
+          "variable": "gCa_LVAstbar_Ca_LVAst",
+          "compartment": "apical",
+          "direction": "decrease",
+          "range": [
+            -0.8,
+            -0.1
+          ],
+          "midpoint": -0.45,
+          "evidence_tier": "candidate_mechanism_hypothesis",
+          "units": "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        },
+        {
+          "name": "apical_ih_scale",
+          "mode": "fractional_scale",
+          "variable": "gIhbar_Ih",
+          "compartment": "apical",
+          "direction": "decrease",
+          "range": [
+            -0.8,
+            -0.1
+          ],
+          "midpoint": -0.45,
+          "evidence_tier": "candidate_mechanism_hypothesis",
+          "units": "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        },
+        {
+          "name": "tonic_distal_shunt_nS",
+          "mode": "additive_tonic_shunt",
+          "variable": "rs",
+          "compartment": "apic[distal_620um]",
+          "direction": "increase",
+          "range": [
+            1.0,
+            20.0
+          ],
+          "midpoint": 10.5,
+          "evidence_tier": "model_extension_candidate",
+          "units": "nS (rs_MOhm = 1000 / (dose * g_nS))"
+        }
+      ]
+    },
+    {
+      "name": "psychedelic_im_down",
+      "effector": "psychedelic_like",
+      "label": "Apical Im decrease (serotonergic analogy)",
+      "description": "Tests reduced apical M/Kv7 conductance as a cross-study serotonergic analogy (not direct psychedelic evidence).",
+      "file": "psychedelic_im_down.json.gz",
+      "size_kb": 548.9,
+      "parameters": [
+        {
+          "name": "apical_im_scale",
+          "mode": "fractional_scale",
+          "variable": "gImbar_Im",
+          "compartment": "apical",
+          "direction": "decrease",
+          "range": [
+            -0.8,
+            -0.1
+          ],
+          "midpoint": -0.45,
+          "evidence_tier": "cross_study_serotonergic_analogy",
+          "units": "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        }
+      ]
+    },
+    {
+      "name": "psychedelic_im_up",
+      "effector": "psychedelic_like",
+      "label": "Apical Im increase (Ekins et al. preprint model)",
+      "description": "Tests increased apical M/Kv7 conductance matching the direction modeled in the Ekins et al. (2023) bioRxiv preprint.",
+      "file": "psychedelic_im_up.json.gz",
+      "size_kb": 516.1,
+      "parameters": [
+        {
+          "name": "apical_im_scale",
+          "mode": "fractional_scale",
+          "variable": "gImbar_Im",
+          "compartment": "apical",
+          "direction": "increase",
+          "range": [
+            0.1,
+            1.0
+          ],
+          "midpoint": 0.55,
+          "evidence_tier": "preprint_model_based",
+          "units": "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        }
+      ]
+    },
+    {
+      "name": "psychedelic_bg_drive",
+      "effector": "psychedelic_like",
+      "label": "Tonic distal excitatory drive proxy (model extension)",
+      "description": "Adds a small steady depolarizing current at the 620 um apical site as an explicit proxy for elevated background excitatory drive without altering the 0.5 nA BAC probe EPSP itself.",
+      "file": "psychedelic_bg_drive.json.gz",
+      "size_kb": 610.9,
+      "parameters": [
+        {
+          "name": "tonic_distal_current_nA",
+          "mode": "additive_tonic_current",
+          "variable": "amp",
+          "compartment": "apic[distal_620um]",
+          "direction": "increase",
+          "range": [
+            0.02,
+            0.12
+          ],
+          "midpoint": 0.07,
+          "evidence_tier": "indirect_preprint_proxy",
+          "units": "nA (additive = dose * value)"
+        }
+      ]
+    },
+    {
+      "name": "psychedelic_im_down_plus_drive",
+      "effector": "psychedelic_like",
+      "label": "Apical Im decrease + tonic distal drive",
+      "description": "Joint exploratory scenario combining independent draws of apical Im decrease (Stephens et al. analogy) and tonic distal excitatory drive.",
+      "file": "psychedelic_im_down_plus_drive.json.gz",
+      "size_kb": 625.9,
+      "parameters": [
+        {
+          "name": "apical_im_scale",
+          "mode": "fractional_scale",
+          "variable": "gImbar_Im",
+          "compartment": "apical",
+          "direction": "decrease",
+          "range": [
+            -0.8,
+            -0.1
+          ],
+          "midpoint": -0.45,
+          "evidence_tier": "cross_study_serotonergic_analogy",
+          "units": "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        },
+        {
+          "name": "tonic_distal_current_nA",
+          "mode": "additive_tonic_current",
+          "variable": "amp",
+          "compartment": "apic[distal_620um]",
+          "direction": "increase",
+          "range": [
+            0.02,
+            0.12
+          ],
+          "midpoint": 0.07,
+          "evidence_tier": "indirect_preprint_proxy",
+          "units": "nA (additive = dose * value)"
+        }
+      ]
+    },
+    {
+      "name": "psychedelic_im_up_plus_drive",
+      "effector": "psychedelic_like",
+      "label": "Apical Im increase + tonic distal drive",
+      "description": "Joint exploratory scenario combining independent draws of apical Im increase (Ekins et al. preprint model) and tonic distal excitatory drive.",
+      "file": "psychedelic_im_up_plus_drive.json.gz",
+      "size_kb": 578.4,
+      "parameters": [
+        {
+          "name": "apical_im_scale",
+          "mode": "fractional_scale",
+          "variable": "gImbar_Im",
+          "compartment": "apical",
+          "direction": "increase",
+          "range": [
+            0.1,
+            1.0
+          ],
+          "midpoint": 0.55,
+          "evidence_tier": "preprint_model_based",
+          "units": "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        },
+        {
+          "name": "tonic_distal_current_nA",
+          "mode": "additive_tonic_current",
+          "variable": "amp",
+          "compartment": "apic[distal_620um]",
+          "direction": "increase",
+          "range": [
+            0.02,
+            0.12
+          ],
+          "midpoint": 0.07,
+          "evidence_tier": "indirect_preprint_proxy",
+          "units": "nA (additive = dose * value)"
+        }
+      ]
+    }
+  ]
+}

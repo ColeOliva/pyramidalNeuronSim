@@ -1,8 +1,51 @@
 # L5 dendrite–soma coupling under candidate perturbations
 
+![Side-by-side real NEURON BAC firing comparison: baseline, anesthetic decoupling, psychedelic Im decrease, and tonic background drive saturation](assets/bac_comparison.gif)
+
 This project tests candidate psychedelic-like and anesthetic-like perturbations in the Hay et al. (2011) L5b pyramidal-cell model.
 It asks whether these perturbations change dendrite–soma coupling, and whether the direction is robust to uncertain drug-to-model mappings.
-The Figure 4A BAC protocol reproduces three somatic spikes with a distal apical response; drug-like perturbations have not been simulated.
+
+## Interactive Neuron Explorer
+
+Launch the standalone 3D-projected, real-NEURON replay viewer locally (uses precomputed `642`-segment `cell1.asc` simulations across all 10 scenarios, 5 doses, and 4 modes — zero backend required).
+
+**Start (from the repository root):**
+
+```bash
+# WSL / Linux / macOS (use 8080 if 8000 is already in use)
+python3 -m http.server 8080 --directory docs/viz
+```
+
+```powershell
+# Windows PowerShell (no WSL required once docs/viz/ is generated)
+python -m http.server 8080 --directory docs/viz
+```
+
+Then open **http://localhost:8080/** in your browser. Controls include scenario toggles (`Baseline`, `Anesthetic`, `Psychedelic`), `BAC / BAP / EPSP / CaBurst` protocol mode switches, dose slider, drag-to-rotate 3D arbor, trunk zoom, play/pause (`Space`), speed (`0.25×–2×`), click-to-scrub oscilloscope, ghost baseline overlay, and live `v1.0.0` metric cards.
+
+**Stop:**
+
+- If running in a foreground terminal: press **`Ctrl+C`**.
+- If running in the background:
+
+```bash
+# WSL / Linux / macOS
+pkill -f "http.server 8080"
+```
+
+```powershell
+# Windows PowerShell (if started via WSL)
+wsl pkill -f "http.server 8080"
+```
+
+**Public hosting (GitHub Pages):** in repository **Settings → Pages**, set the source to branch `main` and folder `/docs`, then share `<your-pages-url>/viz/`.
+
+To regenerate the viewer bundle and hero GIF from NEURON in WSL:
+
+```bash
+~/.venv-neuron-bac/bin/python -m src.export_viz_data --out-dir docs/viz --workers 6
+~/.venv-neuron-bac/bin/python -m src.render_hero_gif
+```
 
 ## Status
 
@@ -169,6 +212,9 @@ the mapping from drug class to model parameters?
 - [`src/reproduce_bac.py`](src/reproduce_bac.py): headless baseline runner.
 - [`scripts/run_study.sh`](scripts/run_study.sh) and [`scripts/run_bac.sh`](scripts/run_bac.sh): full-study and upstream Figure 4A rerun commands.
 - [`requirements-bac.txt`](requirements-bac.txt): pinned study environment (17 packages incl. `neuron==9.0.2`, `PyYAML==6.0.5`).
+- [`docs/viz/`](docs/viz/index.html): interactive 3D-projected real-NEURON web viewer (5.5 MB gzipped bundle across 10 scenarios × 5 doses × 4 modes).
+- [`assets/bac_comparison.gif`](assets/bac_comparison.gif): side-by-side 2×2 animated comparison GIF.
+- [`src/export_viz_data.py`](src/export_viz_data.py) and [`src/render_hero_gif.py`](src/render_hero_gif.py): viewer bundle and hero GIF generators.
 - [`docs/FINDINGS.md`](docs/FINDINGS.md): structured findings, literature comparison, sensitivity summary, and limitations.
 - [`notebooks/`](notebooks/): validation and analysis guidance.
 - [`results/`](results/): output manifest guidance; generated outputs are

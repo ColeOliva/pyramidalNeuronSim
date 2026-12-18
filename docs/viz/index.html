@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L5 Pyramidal Neuron — Dendrite–Soma Coupling Explorer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>L5b Pyramidal Neuron Coupling Explorer</h1>
+        <p class="subtitle">
+          Real Hay et al. (2011) <code>L5PCbiophys3</code> NEURON replays across 642 dendritic &amp; somatic segments
+        </p>
+      </div>
+      <div class="disclaimer-pill" title="Parameter ranges are analyst-selected exploratory sensitivity bounds, not calibrated drug doses">
+        Exploratory sensitivity scenarios &middot; not calibrated drug doses
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left: 3D-projected live neuron morphology -->
+      <section class="panel neuron-panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="panel-title" id="neuron-scenario-title">Baseline</span>
+            <span class="mode-badge" id="neuron-mode-badge">BAC</span>
+          </div>
+          <div class="neuron-tools">
+            <button class="chip-btn" id="btn-zoom" type="button" title="Toggle between full arbor and trunk zoom">Trunk zoom</button>
+            <button class="chip-btn" id="btn-reset-rot" type="button" title="Reset 3D rotation">Reset view</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap neuron-wrap">
+          <canvas id="neuron-canvas"></canvas>
+          <div class="hud-clock" id="hud-clock">t = 285.0 ms</div>
+          <div class="hud-hint">Drag to rotate 3D arbor</div>
+          <div class="loading-overlay" id="loading-overlay">
+            <div class="spinner"></div>
+            <span id="loading-text">Loading Hay 2011 morphology…</span>
+          </div>
+        </div>
+
+        <div class="colorbar-wrap">
+          <span class="cb-label">-90 mV</span>
+          <div class="colorbar"></div>
+          <span class="cb-label">+45 mV</span>
+          <span class="cb-ticks">rest ~ -72 mV &middot; Ca²⁺ plateau ~ -20 to +20 mV &middot; Na⁺ spike ~ +40 mV</span>
+        </div>
+      </section>
+
+      <!-- Right: Controls, synced oscilloscope traces, and live metrics -->
+      <section class="right-col">
+        <!-- Controls card -->
+        <div class="panel controls-panel">
+          <div class="scenario-groups">
+            <div class="group-row">
+              <span class="group-label">Ref</span>
+              <div class="pill-group" id="group-baseline"></div>
+            </div>
+            <div class="group-row">
+              <span class="group-label anes">Anesthetic</span>
+              <div class="pill-group" id="group-anesthetic"></div>
+            </div>
+            <div class="group-row">
+              <span class="group-label psych">Psychedelic</span>
+              <div class="pill-group" id="group-psychedelic"></div>
+            </div>
+          </div>
+
+          <div class="controls-split">
+            <div class="ctrl-block">
+              <span class="ctrl-label">Protocol mode</span>
+              <div class="seg-group" id="mode-group"></div>
+              <div class="mode-caption" id="mode-caption"></div>
+            </div>
+            <div class="ctrl-block">
+              <div class="dose-head">
+                <span class="ctrl-label">Scenario dose index</span>
+                <span class="dose-readout" id="dose-readout">0.00</span>
+              </div>
+              <input type="range" id="dose-slider" min="0" max="4" step="1" value="0" />
+              <div class="dose-ticks">
+                <span>0.00</span><span>0.25</span><span>0.50</span><span>0.75</span><span>1.00</span>
+              </div>
+              <div class="applied-readout" id="applied-readout">Unperturbed baseline</div>
+            </div>
+          </div>
+
+          <div class="transport">
+            <button class="play-btn" id="btn-play" type="button" title="Play / Pause (Space)">&#9654; Play</button>
+            <button class="chip-btn" id="btn-reset-time" type="button" title="Jump to start">&#8634;</button>
+            <div class="scrub-wrap">
+              <input type="range" id="time-slider" min="0" max="100" step="1" value="0" />
+              <div class="stim-markers" id="stim-markers"></div>
+            </div>
+            <select id="speed-select" class="speed-select" title="Playback speed">
+              <option value="0.25">0.25&times;</option>
+              <option value="0.5" selected>0.5&times;</option>
+              <option value="1">1&times;</option>
+              <option value="2">2&times;</option>
+            </select>
+            <label class="ghost-toggle">
+              <input type="checkbox" id="chk-ghost" checked />
+              <span>Baseline ghost</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Warning banner when single-input baseline shifts -->
+        <div class="warn-banner hidden" id="shift-banner">
+          <strong>&#9888; Single-input baseline shifted:</strong>
+          <span id="shift-banner-text"></span>
+        </div>
+
+        <!-- Synced oscilloscope traces -->
+        <div class="panel trace-panel">
+          <div class="panel-head">
+            <span class="panel-title">Synchronized Membrane Voltage &amp; Hot-Zone [Ca²⁺]</span>
+            <div class="trace-legend">
+              <span><i class="swatch" style="background:#f8fafc"></i>Soma</span>
+              <span><i class="swatch" style="background:#fb7185"></i>620 μm</span>
+              <span><i class="swatch dashed" style="border-color:#f59e0b"></i>777 μm</span>
+              <span><i class="swatch" style="background:#22d3ee"></i>[Ca²⁺] 777 μm</span>
+            </div>
+          </div>
+          <div class="canvas-wrap trace-wrap">
+            <canvas id="trace-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Exact v1.0.0 metrics strip -->
+        <div class="metrics-grid" id="metrics-grid">
+          <div class="metric-card">
+            <div class="m-label">Spike synergy (&Delta;N<sub>syn</sub>)</div>
+            <div class="m-val" id="m-dn">&mdash;</div>
+            <div class="m-sub" id="m-dn-sub">BAP / EPSP / BAC / CaB</div>
+          </div>
+          <div class="metric-card">
+            <div class="m-label">Soma area (&Delta;A<sub>soma</sub>)</div>
+            <div class="m-val" id="m-asoma">&mdash;</div>
+            <div class="m-sub" id="m-asoma-sub">mV&middot;ms vs baseline</div>
+          </div>
+          <div class="metric-card">
+            <div class="m-label">Hot-zone area (&Delta;A<sub>hz</sub>)</div>
+            <div class="m-val" id="m-ahz">&mdash;</div>
+            <div class="m-sub" id="m-ahz-sub">mV&middot;ms vs baseline</div>
+          </div>
+          <div class="metric-card">
+            <div class="m-label">Ca²⁺ synergy (&Delta;Ca<sub>hz</sub>)</div>
+            <div class="m-val" id="m-ca">&mdash;</div>
+            <div class="m-sub" id="m-ca-sub">mM&middot;ms vs baseline</div>
+          </div>
+          <div class="metric-card">
+            <div class="m-label">Single-input transfer</div>
+            <div class="m-val small" id="m-tr">&mdash;</div>
+            <div class="m-sub">EPSP tr / bAP inv</div>
+          </div>
+        </div>
+
+        <footer class="note-footer" id="scenario-desc">
+          ModelDB 139653 (<code>L5PCbiophys3</code>, <code>cell1.asc</code>) &middot; Frozen <code>v1.0.0</code> coupling metrics &middot; Midpoint of each scenario's exploratory range.
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
