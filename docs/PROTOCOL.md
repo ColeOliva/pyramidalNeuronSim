@@ -77,10 +77,17 @@ hypotheses.
    All 20 tests pass in WSL (`python -m unittest discover -s tests -v`).
    Deterministic sampling and manifest tests will be added alongside
    `effectors.py` and `sweep.py`.
-5. **Specify perturbation hypotheses.** For every parameter, record its model
-   variable, anatomical compartment, units, direction (including unresolved),
-   evidence, uncertainty distribution and bounds, and rationale. Do not assign
-   numerical bounds until justified and documented.
+5. **Specify perturbation hypotheses.** Completed (`schema_version: "1.0.0"`,
+   `ready: true`) in [`../configs/psychedelic_like.yaml`](../configs/psychedelic_like.yaml)
+   and [`../configs/anesthetic_like.yaml`](../configs/anesthetic_like.yaml),
+   implemented and validated in [`../src/effectors.py`](../src/effectors.py).
+   Competing directions (`Im` down vs up, `Ih` down vs up) are kept as
+   separate scenarios; `dendritic_inhibition` uses a built-in `SEClamp` tonic
+   shunt at `-72.0 mV` and `apical_excitatory_drive` uses a built-in `IClamp`
+   tonic distal proxy at `620 μm` (leaving `models/hay2011/` untouched). All
+   bounds are labeled `analyst_selected_exploratory_sensitivity`. Zero-dose
+   identity and physical mechanism behavior are verified in
+   [`../tests/test_effectors.py`](../tests/test_effectors.py).
 6. **Sweep and analyze.** Sample dose and parameter uncertainty jointly with a
    recorded method and seed. Report the sampling design, failed simulations,
    invalid physiology (including depolarization block), effect distributions,
@@ -183,12 +190,12 @@ references.bib        Bibliographic records for cited research
 docs/PROTOCOL.md      Research sequence and reproducibility protocol
 ```
 
-The baseline protocol runners (`reproduce_bac.py`, `protocols.py`) and frozen
-`v1.0.0` coupling metrics (`metrics.py`) are implemented. The effector and
-sweep modules and the drug-like configurations remain scaffolds. The YAML files
-are marked `ready: false` and leave quantitative bounds unset until evidence
-justifies them. Do not interpret normalized scenario dose as a physical drug
-concentration.
+The baseline protocol runners (`reproduce_bac.py`, `protocols.py`), frozen
+`v1.0.0` coupling metrics (`metrics.py`), validated perturbation configs
+(`configs/*.yaml`), and effector loader/applier (`effectors.py`) are
+implemented and tested (25/25 passing). Only `sweep.py` and the analysis
+notebook remain to be built. Do not interpret normalized scenario dose as a
+physical drug concentration.
 
 ## Reproducibility and data handling
 
@@ -214,5 +221,6 @@ Outcome metrics are frozen (`METRIC_SPEC_VERSION = "1.0.0"`) in
 [`../src/metrics.py`](../src/metrics.py) and evaluated on the unperturbed
 baseline (outputs in Git-ignored `results/baseline_validation/`). No drug-like
 perturbations, effector mappings, or uncertainty sweeps have been executed.
-Next step: **Step 5 — finalize evidence-linked perturbation hypotheses** in
-`configs/` and implement [`../src/effectors.py`](../src/effectors.py).
+Next step: **Step 6 — uncertainty sweep and analysis** via
+[`../src/sweep.py`](../src/sweep.py) and an analysis notebook in
+[`../notebooks/`](../notebooks/).

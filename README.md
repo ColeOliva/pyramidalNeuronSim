@@ -6,13 +6,14 @@ The Figure 4A BAC protocol reproduces three somatic spikes with a distal apical 
 
 ## Status
 
-**Baselines reproduced; `v1.0.0` coupling metrics frozen; perturbation study not started.**
+**Baselines reproduced; `v1.0.0` coupling metrics frozen; effector configs validated; sweep not yet run.**
 ModelDB 139653 is pinned to a revision with checksums. All four `BAC_firing.hoc`
 modes (`BAP`, `EPSP`, `CaBurst`, `BAC`) and three `Step_current_firing.hoc`
 presets (`0.619`, `0.793`, `1.507 nA`) are reproduced in Python with exact
 `tstop` endpoints (`cvode_exact_tstop`), tested on Ubuntu WSL2 with Python
-3.14.4 and NEURON 9.0.2. Unbiased `v1.0.0` coupling metrics are implemented and
-frozen; tests, effector configurations, and sweeps remain to be built.
+3.14.4 and NEURON 9.0.2. Unbiased `v1.0.0` coupling metrics, validated
+evidence-linked scenarios (`configs/*.yaml`), and `src/effectors.py` pass 25/25
+tests; the parameter sweep (`src/sweep.py`) and analysis notebook remain.
 
 ## Quickstart
 
@@ -109,8 +110,9 @@ the mapping from drug class to model parameters?
 
 - [`src/protocols.py`](src/protocols.py): cached ModelDB loader, `BAC`/`BAP`/`EPSP`/`CaBurst` and `Step_current_firing.hoc` runners, exact-`tstop` `CVode` handling, and passive hot-zone/`[Ca²⁺]` observers.
 - [`src/metrics.py`](src/metrics.py): frozen `v1.0.0` unbiased coupling metrics, zero/near-zero guards, and validity gating.
-- [`src/effectors.py`](src/effectors.py) and [`src/sweep.py`](src/sweep.py): module scaffolds (not yet implemented).
-- [`configs/`](configs/): evidence-linked, not-yet-runnable hypotheses.
+- [`src/effectors.py`](src/effectors.py): validated YAML scenario loader, deterministic sampler, and NEURON-safe perturbation builder (zero-dose exact identity).
+- [`src/sweep.py`](src/sweep.py): module scaffold (not yet implemented).
+- [`configs/`](configs/): validated `ready: true` exploratory scenario definitions (separate hypotheses for competing directions).
 - [`models/hay2011/`](models/hay2011/): pinned ModelDB snapshot and checksums.
 - [`src/reproduce_bac.py`](src/reproduce_bac.py): headless baseline runner.
 - [`scripts/run_bac.sh`](scripts/run_bac.sh): WSL setup and run command.
