@@ -66,7 +66,8 @@
     zoomTrunk: false,
     decoded: new Map(),
     lastTick: 0,
-    timeAcc: 0,
+    rafId: null,
+    loadToken: 0,
   };
 
   const el = {
@@ -110,12 +111,18 @@
   async function fetchJsonGz(url) {
     const resp = await fetch(url);
     if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${url}`);
-    if (typeof DecompressionStream !== "undefined" && resp.body) {
-      const ds = new DecompressionStream("gzip");
-      const text = await new Response(resp.body.pipeThrough(ds)).text();
+    const bytes = new Uint8Array(await resp.arrayBuffer());
+    // Detect gzip magic bytes (0x1f 0x8b) so servers that auto-decompress
+    // (Content-Encoding: gzip) do not trigger a double-decompression error.
+    if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("Browser does not support DecompressionStream('gzip').");
+      }
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+      const text = await new Response(stream).text();
       return JSON.parse(text);
     }
-    throw new Error("Browser does not support DecompressionStream('gzip').");
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
   }
 
   function decodeB64(b64, key) {
@@ -213,24 +220,39 @@
   }
 
   async function selectScenario(name) {
+    const token = ++state.loadToken;
+    const prevScenario = state.scenario;
+    const prevDoseIdx = state.doseIdx;
+
+    if (name !== "baseline" && !state.cache.has(name)) {
+      const metaEntry = state.meta.scenarios.find((s) => s.name === name);
+      setLoading(true, `Loading ${SHORT_LABELS[name] || name} (${metaEntry.size_kb} KB)…`);
+      try {
+        const data = await fetchJsonGz(`data/${metaEntry.file}`);
+        if (token !== state.loadToken) return; // superseded by newer click
+        state.cache.set(name, data);
+      } catch (err) {
+        if (token !== state.loadToken) return;
+        // Restore previous valid state rather than stranding the UI on a missing scenario.
+        state.scenario = prevScenario;
+        state.doseIdx = prevDoseIdx;
+        setLoading(false);
+        el.shiftBanner.classList.remove("hidden");
+        el.shiftText.textContent =
+          `Could not load ${SHORT_LABELS[name] || name} (${err.message}). ` +
+          `Is the local server still running?`;
+        return;
+      }
+    }
+
+    if (token !== state.loadToken) return;
     state.scenario = name;
     if (name === "baseline") {
       state.doseIdx = 0;
     } else if (state.doseIdx === 0) {
       state.doseIdx = 4; // Jump straight to dose = 1.00 so users immediately see the effect!
     }
-    if (name !== "baseline" && !state.cache.has(name)) {
-      const metaEntry = state.meta.scenarios.find((s) => s.name === name);
-      setLoading(true, `Loading ${SHORT_LABELS[name] || name} (${metaEntry.size_kb} KB)…`);
-      try {
-        const data = await fetchJsonGz(`data/${metaEntry.file}`);
-        state.cache.set(name, data);
-      } catch (err) {
-        setLoading(true, `Failed to load ${name}: ${err.message}`);
-        return;
-      }
-      setLoading(false);
-    }
+    setLoading(false);
     syncControls();
     renderAll();
   }
@@ -615,9 +637,12 @@
   }
 
   function stepLoop(now) {
-    if (!state.playing) return;
+    if (!state.playing) {
+      state.rafId = null;
+      return;
+    }
     if (!state.lastTick) state.lastTick = now;
-    const dtRealSec = (now - state.lastTick) / 1000.0;
+    const dtRealSec = Math.min(0.1, Math.max(0, (now - state.lastTick) / 1000.0));
     state.lastTick = now;
 
     // 1x speed = 35 simulation ms per real second (smooth visual speed for AP propagation)
@@ -625,22 +650,38 @@
     const times = state.meta.times_ms;
     const targetSimT = times[state.frame] + simMsAdvance;
     if (targetSimT >= times[times.length - 1]) {
-      state.frame = 0; // loop smoothly
+      const startIdx = times.findIndex((t) => t >= 294.0);
+      state.frame = startIdx >= 0 ? startIdx : 0; // loop smoothly through the active burst
     } else {
       while (state.frame + 1 < times.length && times[state.frame + 1] <= targetSimT) {
         state.frame++;
       }
     }
-    renderAll();
-    requestAnimationFrame(stepLoop);
+    try {
+      renderAll();
+    } catch (err) {
+      console.error("Render error during playback:", err);
+      setPlaying(false);
+      return;
+    }
+    state.rafId = requestAnimationFrame(stepLoop);
   }
 
   function setPlaying(on) {
-    state.playing = on;
-    el.btnPlay.innerHTML = on ? "&#9646;&#9646; Pause" : "&#9654; Play";
-    if (on) {
+    state.playing = Boolean(on);
+    if (state.rafId !== null) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+    el.btnPlay.innerHTML = state.playing ? "&#9646;&#9646; Pause" : "&#9654; Play";
+    if (state.playing) {
+      const times = state.meta && state.meta.times_ms;
+      if (times && state.frame >= times.length - 1) {
+        const startIdx = times.findIndex((t) => t >= 294.0);
+        state.frame = startIdx >= 0 ? startIdx : 0;
+      }
       state.lastTick = 0;
-      requestAnimationFrame(stepLoop);
+      state.rafId = requestAnimationFrame(stepLoop);
     }
   }
 
