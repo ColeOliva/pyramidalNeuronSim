@@ -1,54 +1,206 @@
 effector: anesthetic_like
-ready: false
+schema_version: "1.0.0"
+ready: true
+model_variant: L5PCbiophys3
+bounds_basis: analyst_selected_exploratory_sensitivity
 
-# This is a normalized scenario index, not a concentration or receptor
-# occupancy. Quantitative bounds remain unset pending evidence review.
+# Normalized scenario index in [0, 1], NOT a physical drug concentration or
+# receptor occupancy. Candidate decoupling mechanisms are represented as
+# separate scenarios because Suzuki and Larkum (2020) establish anesthesia-
+# related decoupling without identifying a specific conductance mechanism.
 dose:
   kind: normalized_scenario_index
   range: [0.0, 1.0]
 
-parameters:
-  - name: dendritic_inhibition
-    model_mechanism: not_in_upstream_model
-    model_variable: null
-    direction: unresolved
-    fractional_change:
-      lower: null
-      upper: null
-      distribution: null
-    evidence:
-      coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
-    rationale: >-
-      Anesthesia disrupted distal-apical-to-soma signaling, but this does not
-      identify increased dendritic GABAergic conductance as the cause. The
-      upstream model does not provide an inhibitory synapse mechanism; adding
-      one would be a documented model extension.
+scenarios:
+  - name: anesthetic_ih_down
+    label: "Apical Ih decrease (candidate)"
+    description: >-
+      Tests reduced apical Ih conductance while preserving its spatial
+      distribution along the apical tree.
+    parameters:
+      - name: apical_ih_scale
+        mode: fractional_scale
+        model_mechanism: Ih
+        model_variable: gIhbar_Ih
+        compartment: apical
+        units: "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        direction: decrease
+        evidence_tier: candidate_mechanism_hypothesis
+        evidence:
+          coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
+        value_range:
+          lower: -0.80
+          upper: -0.10
+          distribution: uniform
+        rationale: >-
+          Ih modulates distal excitability and dendritic-somatic integration in
+          L5 pyramidal cells, but Suzuki and Larkum (2020) do not identify Ih
+          block as the cause. The [-0.80, -0.10] range at dose=1 is an
+          analyst-selected exploratory sensitivity span.
 
-  - name: ih_conductance
-    model_mechanism: Ih
-    model_variable: null
-    direction: unresolved
-    fractional_change:
-      lower: null
-      upper: null
-      distribution: null
-    evidence:
-      coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
-    rationale: >-
-      Ih is a candidate conductance to test, not an established cellular
-      mechanism of the reported anesthetic decoupling.
+  - name: anesthetic_ih_up
+    label: "Apical Ih increase (opposite-direction control)"
+    description: >-
+      Opposite-direction sensitivity scenario testing increased apical Ih
+      conductance because the coupling observation does not constrain sign.
+    parameters:
+      - name: apical_ih_scale
+        mode: fractional_scale
+        model_mechanism: Ih
+        model_variable: gIhbar_Ih
+        compartment: apical
+        units: "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        direction: increase
+        evidence_tier: candidate_mechanism_hypothesis
+        evidence:
+          coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
+        value_range:
+          lower: 0.10
+          upper: 1.00
+          distribution: uniform
+        rationale: >-
+          Included explicitly to test sign sensitivity of Ih modulation rather
+          than assuming decrease a priori (analyst-selected exploratory range).
 
-  - name: calcium_conductance
-    model_mechanism: "Ca_HVA and/or Ca_LVAst"
-    model_variable: null
-    direction: unresolved
-    fractional_change:
-      lower: null
-      upper: null
-      distribution: null
-    evidence:
-      coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
-    rationale: >-
-      Calcium channels contribute to regenerative dendritic events in the Hay
-      model. Their modulation is a candidate mechanism; neither direction nor
-      quantitative mapping follows from the coupling observation alone.
+  - name: anesthetic_ca_down
+    label: "Apical Ca_HVA and Ca_LVAst decrease (candidate)"
+    description: >-
+      Independently reduces apical high- and low-voltage-activated calcium
+      conductances while preserving the 685-885 um hot-zone spatial profile.
+    parameters:
+      - name: apical_ca_hva_scale
+        mode: fractional_scale
+        model_mechanism: Ca_HVA
+        model_variable: gCa_HVAbar_Ca_HVA
+        compartment: apical
+        units: "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        direction: decrease
+        evidence_tier: candidate_mechanism_hypothesis
+        evidence:
+          coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
+        value_range:
+          lower: -0.80
+          upper: -0.10
+          distribution: uniform
+        rationale: >-
+          Calcium channels drive regenerative dendritic events in Hay et al.
+          (2011). Sampled independently from Ca_LVAst so sensitivity can separate
+          their contributions (analyst-selected exploratory range).
+      - name: apical_ca_lva_scale
+        mode: fractional_scale
+        model_mechanism: Ca_LVAst
+        model_variable: gCa_LVAstbar_Ca_LVAst
+        compartment: apical
+        units: "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        direction: decrease
+        evidence_tier: candidate_mechanism_hypothesis
+        evidence:
+          coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
+        value_range:
+          lower: -0.80
+          upper: -0.10
+          distribution: uniform
+        rationale: >-
+          Low-threshold calcium channels support plateau initiation in the
+          685-885 um hot zone (analyst-selected exploratory sensitivity range).
+
+  - name: anesthetic_dendritic_shunt
+    label: "Tonic distal shunting conductance (model extension)"
+    description: >-
+      Adds a steady GABA_A-like ohmic shunting conductance at the 620 um apical
+      site using built-in SEClamp with reversal -72.0 mV (matching baseline
+      distal rest -71.91 mV to avoid artificial hyperpolarization toward
+      e_pas=-90 mV). No upstream MOD files are modified.
+    parameters:
+      - name: tonic_distal_shunt_nS
+        mode: additive_tonic_shunt
+        model_mechanism: SEClamp_shunt_extension
+        model_variable: rs
+        compartment: "apic[distal_620um]"
+        target_distance_um: 620.0
+        reversal_mV: -72.0
+        units: "nS (rs_MOhm = 1000 / (dose * g_nS))"
+        direction: increase
+        evidence_tier: model_extension_candidate
+        evidence:
+          coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
+        value_range:
+          lower: 1.0
+          upper: 20.0
+          distribution: uniform
+        rationale: >-
+          The upstream model includes no inhibitory synapse mechanism. A tonic
+          shunt at the resting reversal isolates dendritic shunting as an
+          explicit model extension (analyst-selected exploratory range spanning
+          mild to strong local shunting relative to ~40-100 MOhm local input
+          resistance).
+
+  - name: anesthetic_combined_decoupling
+    label: "Combined candidate decoupling (Ca down + Ih down + distal shunt)"
+    description: >-
+      Joint exploratory scenario combining independent draws of apical Ca_HVA
+      decrease, Ca_LVAst decrease, Ih decrease, and tonic distal shunting.
+    parameters:
+      - name: apical_ca_hva_scale
+        mode: fractional_scale
+        model_mechanism: Ca_HVA
+        model_variable: gCa_HVAbar_Ca_HVA
+        compartment: apical
+        units: "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        direction: decrease
+        evidence_tier: candidate_mechanism_hypothesis
+        evidence:
+          coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
+        value_range:
+          lower: -0.80
+          upper: -0.10
+          distribution: uniform
+        rationale: "Analyst-selected exploratory sensitivity range; see anesthetic_ca_down."
+      - name: apical_ca_lva_scale
+        mode: fractional_scale
+        model_mechanism: Ca_LVAst
+        model_variable: gCa_LVAstbar_Ca_LVAst
+        compartment: apical
+        units: "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        direction: decrease
+        evidence_tier: candidate_mechanism_hypothesis
+        evidence:
+          coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
+        value_range:
+          lower: -0.80
+          upper: -0.10
+          distribution: uniform
+        rationale: "Analyst-selected exploratory sensitivity range; see anesthetic_ca_down."
+      - name: apical_ih_scale
+        mode: fractional_scale
+        model_mechanism: Ih
+        model_variable: gIhbar_Ih
+        compartment: apical
+        units: "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        direction: decrease
+        evidence_tier: candidate_mechanism_hypothesis
+        evidence:
+          coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
+        value_range:
+          lower: -0.80
+          upper: -0.10
+          distribution: uniform
+        rationale: "Analyst-selected exploratory sensitivity range; see anesthetic_ih_down."
+      - name: tonic_distal_shunt_nS
+        mode: additive_tonic_shunt
+        model_mechanism: SEClamp_shunt_extension
+        model_variable: rs
+        compartment: "apic[distal_620um]"
+        target_distance_um: 620.0
+        reversal_mV: -72.0
+        units: "nS (rs_MOhm = 1000 / (dose * g_nS))"
+        direction: increase
+        evidence_tier: model_extension_candidate
+        evidence:
+          coupling_observation: "Suzuki and Larkum (2020), doi:10.1016/j.cell.2020.01.024"
+        value_range:
+          lower: 1.0
+          upper: 20.0
+          distribution: uniform
+        rationale: "Analyst-selected exploratory sensitivity range; see anesthetic_dendritic_shunt."

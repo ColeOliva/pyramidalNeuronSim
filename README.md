@@ -37,6 +37,14 @@ To run the full baseline protocol suite (`BAP`, `EPSP`, `CaBurst`, `BAC`, and
 ~/.venv-neuron-bac/bin/python -m src.protocols --output-dir results/baseline_validation
 ```
 
+To run the validation test suite (20 tests covering signal math, validity
+gates, zero-response guards, upstream HOC parity, NEURON baseline regression,
+and sequential state isolation):
+
+```bash
+~/.venv-neuron-bac/bin/python -m unittest discover -s tests -v
+```
+
 The upstream runner compiles mechanisms in a temporary copy and writes the
 figure, traces, and run manifest to `results/bac_baseline/`. The ModelDB
 snapshot stays unchanged. See [`models/hay2011/README.md`](models/hay2011/README.md)

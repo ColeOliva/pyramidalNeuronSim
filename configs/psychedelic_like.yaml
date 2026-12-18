@@ -1,45 +1,173 @@
 effector: psychedelic_like
-ready: false
+schema_version: "1.0.0"
+ready: true
+model_variant: L5PCbiophys3
+bounds_basis: analyst_selected_exploratory_sensitivity
 
-# This is a normalized scenario index, not a concentration or receptor
-# occupancy. Quantitative bounds remain unset pending evidence review.
+# Normalized scenario index in [0, 1], NOT a physical drug concentration or
+# receptor occupancy. Competing Im hypotheses are kept as separate scenarios
+# rather than averaged into an unsupported point estimate.
 dose:
   kind: normalized_scenario_index
   range: [0.0, 1.0]
 
-parameters:
-  - name: m_current
-    model_mechanism: Im
-    model_variable: null
-    direction: unresolved
-    fractional_change:
-      lower: null
-      upper: null
-      distribution: null
-    evidence:
-      serotonergic_analogy: "Stephens et al. (2018), doi:10.3389/fncir.2018.00002"
-      psychedelic_preprint: "Ekins et al. (2023), bioRxiv preprint, not peer reviewed, doi:10.1101/2023.10.20.563334"
-    rationale: >-
-      Stephens et al. report that Kv7 blockade reduces 5-HT-evoked excitation
-      in a subset of mouse mPFC L5 callosal neurons; this is a serotonergic
-      analogy, not a psychedelic result. Ekins et al.'s bioRxiv preprint reports
-      that XE991 attenuated some NBOH-related firing suppression/adaptation,
-      with conductance modeling that increased maximal M/Kv7 conductance.
-      This supports M-current involvement but is not a direct measurement of
-      psychedelic-induced current change in this model. Keep direction
-      unresolved and treat the source as a preprint.
+scenarios:
+  - name: psychedelic_im_down
+    label: "Apical Im decrease (serotonergic analogy)"
+    description: >-
+      Tests reduced apical M/Kv7 conductance as a cross-study serotonergic
+      analogy (not direct psychedelic evidence).
+    parameters:
+      - name: apical_im_scale
+        mode: fractional_scale
+        model_mechanism: Im
+        model_variable: gImbar_Im
+        compartment: apical
+        units: "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        direction: decrease
+        evidence_tier: cross_study_serotonergic_analogy
+        evidence:
+          serotonergic_analogy: "Stephens et al. (2018), doi:10.3389/fncir.2018.00002"
+        value_range:
+          lower: -0.80
+          upper: -0.10
+          distribution: uniform
+        rationale: >-
+          Stephens et al. report that Kv7 blockade reduces 5-HT-evoked
+          excitation in a subset of mouse mPFC L5 callosal projection neurons.
+          In L5PCbiophys3, Im is inserted exclusively in apical sections. The
+          [-0.80, -0.10] range at dose=1 is an analyst-selected exploratory
+          sensitivity span, not a measured psychedelic effect size.
 
-  - name: apical_excitatory_drive
-    model_mechanism: external_input
-    model_variable: null
-    direction: unresolved
-    fractional_change:
-      lower: null
-      upper: null
-      distribution: null
-    evidence:
-      indirect: "Ekins et al. (2023), bioRxiv preprint, not peer reviewed, doi:10.1101/2023.10.20.563334"
-    rationale: >-
-      The preprint reports increased spontaneous EPSC frequency in PFC L5
-      neurons. This does not measure distal tuft input strength or establish a
-      mapping to a Hay model parameter.
+  - name: psychedelic_im_up
+    label: "Apical Im increase (Ekins et al. preprint model)"
+    description: >-
+      Tests increased apical M/Kv7 conductance matching the direction modeled
+      in the Ekins et al. (2023) bioRxiv preprint.
+    parameters:
+      - name: apical_im_scale
+        mode: fractional_scale
+        model_mechanism: Im
+        model_variable: gImbar_Im
+        compartment: apical
+        units: "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        direction: increase
+        evidence_tier: preprint_model_based
+        evidence:
+          psychedelic_preprint: "Ekins et al. (2023), bioRxiv preprint, not peer reviewed, doi:10.1101/2023.10.20.563334"
+        value_range:
+          lower: 0.10
+          upper: 1.00
+          distribution: uniform
+        rationale: >-
+          Ekins et al. (preprint, not peer reviewed) report that XE991
+          attenuated NBOH-induced adaptation/suppression at 1 and 10 uM and
+          increased maximal M/Kv7 conductance in their conductance model. This
+          is not a direct current measurement or a coupling measurement. The
+          [+0.10, +1.00] range at dose=1 is an analyst-selected exploratory
+          sensitivity span.
+
+  - name: psychedelic_bg_drive
+    label: "Tonic distal excitatory drive proxy (model extension)"
+    description: >-
+      Adds a small steady depolarizing current at the 620 um apical site as an
+      explicit proxy for elevated background excitatory drive without altering
+      the 0.5 nA BAC probe EPSP itself.
+    parameters:
+      - name: tonic_distal_current_nA
+        mode: additive_tonic_current
+        model_mechanism: IClamp_extension
+        model_variable: amp
+        compartment: "apic[distal_620um]"
+        target_distance_um: 620.0
+        units: "nA (additive = dose * value)"
+        direction: increase
+        evidence_tier: indirect_preprint_proxy
+        evidence:
+          indirect: "Ekins et al. (2023), bioRxiv preprint, not peer reviewed, doi:10.1101/2023.10.20.563334"
+        value_range:
+          lower: 0.02
+          upper: 0.12
+          distribution: uniform
+        rationale: >-
+          The preprint reports increased spontaneous EPSC frequency in PFC L5
+          neurons, which does not establish distal tuft input strength or map
+          to a specific Hay variable. This built-in IClamp proxy is a
+          documented model extension spanning mild-to-moderate tonic distal
+          depolarization (analyst-selected exploratory range).
+
+  - name: psychedelic_im_down_plus_drive
+    label: "Apical Im decrease + tonic distal drive"
+    description: >-
+      Joint exploratory scenario combining independent draws of apical Im
+      decrease (Stephens et al. analogy) and tonic distal excitatory drive.
+    parameters:
+      - name: apical_im_scale
+        mode: fractional_scale
+        model_mechanism: Im
+        model_variable: gImbar_Im
+        compartment: apical
+        units: "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        direction: decrease
+        evidence_tier: cross_study_serotonergic_analogy
+        evidence:
+          serotonergic_analogy: "Stephens et al. (2018), doi:10.3389/fncir.2018.00002"
+        value_range:
+          lower: -0.80
+          upper: -0.10
+          distribution: uniform
+        rationale: "Analyst-selected exploratory sensitivity range; see psychedelic_im_down."
+      - name: tonic_distal_current_nA
+        mode: additive_tonic_current
+        model_mechanism: IClamp_extension
+        model_variable: amp
+        compartment: "apic[distal_620um]"
+        target_distance_um: 620.0
+        units: "nA (additive = dose * value)"
+        direction: increase
+        evidence_tier: indirect_preprint_proxy
+        evidence:
+          indirect: "Ekins et al. (2023), bioRxiv preprint, not peer reviewed, doi:10.1101/2023.10.20.563334"
+        value_range:
+          lower: 0.02
+          upper: 0.12
+          distribution: uniform
+        rationale: "Analyst-selected exploratory sensitivity range; see psychedelic_bg_drive."
+
+  - name: psychedelic_im_up_plus_drive
+    label: "Apical Im increase + tonic distal drive"
+    description: >-
+      Joint exploratory scenario combining independent draws of apical Im
+      increase (Ekins et al. preprint model) and tonic distal excitatory drive.
+    parameters:
+      - name: apical_im_scale
+        mode: fractional_scale
+        model_mechanism: Im
+        model_variable: gImbar_Im
+        compartment: apical
+        units: "fractional_change (S/cm^2 multiplier = 1 + dose * delta)"
+        direction: increase
+        evidence_tier: preprint_model_based
+        evidence:
+          psychedelic_preprint: "Ekins et al. (2023), bioRxiv preprint, not peer reviewed, doi:10.1101/2023.10.20.563334"
+        value_range:
+          lower: 0.10
+          upper: 1.00
+          distribution: uniform
+        rationale: "Analyst-selected exploratory sensitivity range; see psychedelic_im_up."
+      - name: tonic_distal_current_nA
+        mode: additive_tonic_current
+        model_mechanism: IClamp_extension
+        model_variable: amp
+        compartment: "apic[distal_620um]"
+        target_distance_um: 620.0
+        units: "nA (additive = dose * value)"
+        direction: increase
+        evidence_tier: indirect_preprint_proxy
+        evidence:
+          indirect: "Ekins et al. (2023), bioRxiv preprint, not peer reviewed, doi:10.1101/2023.10.20.563334"
+        value_range:
+          lower: 0.02
+          upper: 0.12
+          distribution: uniform
+        rationale: "Analyst-selected exploratory sensitivity range; see psychedelic_bg_drive."

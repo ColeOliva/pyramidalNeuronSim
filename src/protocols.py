@@ -445,8 +445,9 @@ def run_bac_protocol(
     soma_amp, epsp_amp = cfg.stimulus_amplitudes()
     cell, h, cvode, mech_dir = instantiate_cell(model_dir, cache_root)
 
+    perturbation_handles: Any = None
     if perturbation_fn is not None:
-        perturbation_fn(cell)
+        perturbation_handles = perturbation_fn(cell)
 
     distal_sec, distal_site = locate_max_diam_site(
         cell, h, "apic", cfg.distal_distance_um
@@ -564,7 +565,7 @@ def run_bac_protocol(
 
     # Explicit cleanup of recording hooks before returning.
     _clear_recordings(cvode)
-    del _fih, st1, st2, rec_site, syn1, tvec, vecs
+    del _fih, st1, st2, rec_site, syn1, tvec, vecs, perturbation_handles
 
     return SimulationResult(
         protocol=f"bac_{cfg.mode.lower()}",
@@ -586,8 +587,9 @@ def run_step_protocol(
     cfg = config or StepProtocolConfig()
     cell, h, cvode, mech_dir = instantiate_cell(model_dir, cache_root)
 
+    perturbation_handles: Any = None
     if perturbation_fn is not None:
-        perturbation_fn(cell)
+        perturbation_handles = perturbation_fn(cell)
 
     soma_sec = cell.soma[0]
     st1 = h.IClamp(soma_sec(0.5))
@@ -647,7 +649,7 @@ def run_step_protocol(
     }
 
     _clear_recordings(cvode)
-    del _fih, st1, apc, apcvec, tvec, vecs
+    del _fih, st1, apc, apcvec, tvec, vecs, perturbation_handles
 
     return SimulationResult(
         protocol=f"step_{cfg.step_amp_nA:.3f}nA",

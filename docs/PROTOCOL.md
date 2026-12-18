@@ -69,9 +69,14 @@ hypotheses.
 3. **Freeze the outcome definition.** Completed (`METRIC_SPEC_VERSION = "1.0.0"`)
    in [`../src/metrics.py`](../src/metrics.py) and frozen below **before** any
    drug-like perturbation simulations have been executed.
-4. **Validate the implementation.** Add tests for protocol construction,
-   metric edge cases, and baseline behavior. Preserve canonical baseline
-   outputs for regression checks.
+4. **Validate the implementation.** Completed for baselines and metrics in
+   [`../tests/test_metrics.py`](../tests/test_metrics.py) (13 pure-NumPy unit
+   and baseline CSV regression tests) and
+   [`../tests/test_protocols.py`](../tests/test_protocols.py) (7 upstream HOC
+   parity, NEURON baseline regression, and sequential-run isolation tests).
+   All 20 tests pass in WSL (`python -m unittest discover -s tests -v`).
+   Deterministic sampling and manifest tests will be added alongside
+   `effectors.py` and `sweep.py`.
 5. **Specify perturbation hypotheses.** For every parameter, record its model
    variable, anatomical compartment, units, direction (including unresolved),
    evidence, uncertainty distribution and bounds, and rationale. Do not assign
@@ -209,4 +214,5 @@ Outcome metrics are frozen (`METRIC_SPEC_VERSION = "1.0.0"`) in
 [`../src/metrics.py`](../src/metrics.py) and evaluated on the unperturbed
 baseline (outputs in Git-ignored `results/baseline_validation/`). No drug-like
 perturbations, effector mappings, or uncertainty sweeps have been executed.
-Next step: **Step 4 — unit and regression tests** in `tests/`.
+Next step: **Step 5 — finalize evidence-linked perturbation hypotheses** in
+`configs/` and implement [`../src/effectors.py`](../src/effectors.py).
